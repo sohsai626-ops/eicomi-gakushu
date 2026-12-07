@@ -29,9 +29,9 @@ ol{padding-left:20px;margin:6px 0}li{margin:4px 0}
 <div id="msg"></div>
 <div class="card"><h2>入っている課</h2><div id="list"></div></div>
 <div class="card"><h2>課を入れる</h2>
-<label class="btn" for="f">＋ アプリのファイルを選ぶ</label>
-<input type="file" id="f" accept=".html,.htm,.json,text/html,application/json">
-<p class="note">保護者から届いたアプリのファイル（名前の終わりが「.html」）を選びます。<br>iPhone：LINE で届いたファイルは、先に「ファイルに保存」をしておきます。選ぶときは「ブラウズ」から探します。<br>Android：LINE で届いたファイルは、先に「保存」をしておきます（「ダウンロード」フォルダに入ります）。</p></div>
+<label class="btn" for="f">＋ 課のファイルを選ぶ</label>
+<input type="file" id="f">
+<p class="note">保護者から届いた課のファイル（例：Lesson5_Roots_Shoots.txt）を選びます。<br>iPhone：LINE で届いたファイルは、先に「ファイルに保存」をしておきます。選ぶときは「ブラウズ」から探します。<br>Android：LINE で届いたファイルは、先に「保存」をしておきます（「ダウンロード」フォルダに入ります）。</p></div>
 <div class="card"><h2>はじめての人へ</h2><ol class="note">
 <li>このページを<b>ホーム画面に追加</b>しておくと、記録（⭕・音読の回数）が消えにくくなり、すぐ開けます。<br>iPhone：Safari の共有ボタン（□に↑）→「ホーム画面に追加」<br>Android：Chrome の「︙」→「ホーム画面に追加」</li>
 <li>入れた課の中身（教科書の文）は、<b>この端末の中だけ</b>に保存されます。インターネットには送られません。</li>
@@ -43,14 +43,14 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 function load(){try{return JSON.parse(localStorage.getItem('eicomi_lessons')||'{}')}catch(e){return {}}}
 function save(L){localStorage.setItem('eicomi_lessons',JSON.stringify(L))}
 function render(){const L=load();const ks=Object.keys(L).sort((a,b)=>L[b].at-L[a].at);
- $('#list').innerHTML=ks.length?ks.map(k=>{const m=L[k].data.META;return `<div class="lesson"><b>${esc(m.icon||'')} ${esc(m.lesson)}　${esc(m.name)}</b><div class="note">入れた日：${new Date(L[k].at).toLocaleDateString('ja-JP')}</div><button class="btn" onclick="openL('${esc(k)}')">▶ 開く</button><button class="btn del" onclick="delL('${esc(k)}')">この課を消す（記録も消えます）</button></div>`}).join(''):'<p class="note">まだ入っていません。下の「＋ アプリのファイルを選ぶ」から入れてください。</p>'}
+ $('#list').innerHTML=ks.length?ks.map(k=>{const m=L[k].data.META;return `<div class="lesson"><b>${esc(m.icon||'')} ${esc(m.lesson)}　${esc(m.name)}</b><div class="note">入れた日：${new Date(L[k].at).toLocaleDateString('ja-JP')}</div><button class="btn" onclick="openL('${esc(k)}')">▶ 開く</button><button class="btn del" onclick="delL('${esc(k)}')">この課を消す（記録も消えます）</button></div>`}).join(''):'<p class="note">まだ入っていません。下の「＋ 課のファイルを選ぶ」から入れてください。</p>'}
 function openL(k){localStorage.setItem('eicomi_cur',k);location.href='app.html'}
 function delL(k){if(!confirm('この課を消しますか？ ⭕の記録も消えます。'))return;const L=load();delete L[k];save(L);
  try{Object.keys(localStorage).filter(x=>x.startsWith(k)).forEach(x=>localStorage.removeItem(x))}catch(e){}render()}
-function parse(t){t=t.trim();if(t[0]==='{')return JSON.parse(t);
- const m=t.match(/const D=([\s\S]*?);\s*<\/script>/);if(!m)throw new Error('アプリのファイルではないようです');return JSON.parse(m[1])}
+function parse(t){t=t.replace(/^\uFEFF/,'').trim();if(t[0]==='{')return JSON.parse(t);
+ const m=t.match(/const D=([\s\S]*?);\s*<\/script>/);if(!m)throw new Error('課のファイルではないようです');return JSON.parse(m[1])}
 $('#f').onchange=e=>{const file=e.target.files[0];if(!file)return;const r=new FileReader();
- r.onload=()=>{try{const d=parse(r.result);if(!d.META||!d.META.key||!d.SENT)throw new Error('アプリのファイルではないようです');
+ r.onload=()=>{try{const d=parse(r.result);if(!d.META||!d.META.key||!d.SENT)throw new Error('課のファイルではないようです');
   const L=load();const k=d.META.key;const again=!!L[k];L[k]={at:Date.now(),data:d};
   try{save(L)}catch(err){throw new Error('端末の保存場所がいっぱいです。使い終わった課を消してから、もう一度入れてください。')}
   $('#msg').innerHTML=`<div class="ok">✅ 「${esc(d.META.lesson)}　${esc(d.META.name)}」を${again?'新しい版に入れかえました（⭕の記録はそのまま）':'入れました'}。</div>`;render()}
