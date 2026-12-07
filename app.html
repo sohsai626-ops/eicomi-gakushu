@@ -1,0 +1,647 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>英コミュ 学習アプリ</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,"Hiragino Sans","Noto Sans CJK JP",sans-serif;background:#eef3f8;color:#1d2733;-webkit-text-size-adjust:100%}
+header{background:#123f6b;color:#fff;padding:10px 12px 0;position:sticky;top:0;z-index:10}
+header h1{font-size:17px;font-weight:800}
+header .sub{font-size:11px;opacity:.85;margin:2px 0 6px}
+nav{display:flex;gap:3px}
+nav button{flex:1;border:0;background:rgba(255,255,255,.16);color:#fff;font-size:12px;font-weight:700;padding:6px 0 7px;border-radius:10px 10px 0 0;line-height:1.25}
+nav button i{display:block;font-style:normal;font-size:16px}
+nav button.on{background:#eef3f8;color:#123f6b}
+.tab{display:none;padding:12px;max-width:720px;margin:0 auto}.tab.show{display:block}
+.card{background:#fff;border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 1px 4px rgba(20,50,90,.12)}
+h2{font-size:16px;color:#123f6b;margin-bottom:8px}
+h3{font-size:14px;color:#556;margin:10px 0 6px}
+.note{font-size:13px;color:#66788a;line-height:1.6}
+.step{display:flex;align-items:center;gap:10px;width:100%;border:0;background:#fff;border-radius:14px;padding:12px;margin-bottom:8px;box-shadow:0 1px 4px rgba(20,50,90,.12);text-align:left;color:#1d2733}
+.step .n{flex:none;width:38px;height:38px;border-radius:50%;background:#123f6b;color:#fff;font-weight:900;font-size:18px;display:flex;align-items:center;justify-content:center}
+.step .n.x{background:#c2571a}
+.step .t{font-size:16px;font-weight:800}.step .s{font-size:12px;color:#66788a;margin-top:2px}
+.step .pr{margin-left:auto;font-size:12px;font-weight:800;color:#2e7d32;text-align:right;white-space:nowrap}
+.btn{display:block;width:100%;border:0;background:#123f6b;color:#fff;font-size:16px;font-weight:800;padding:13px;border-radius:12px;margin-top:8px}
+.btn.sub{background:#3d4b5a}.btn.ghost{background:#fff;color:#123f6b;border:2px solid #123f6b}.btn.org{background:#c2571a}
+.btn.ok{background:#2e7d32}.btn.ng{background:#c62828}
+.two{display:flex;gap:8px}.two .btn{flex:1}
+.row{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.chip{border:1.5px solid #123f6b;background:#fff;color:#123f6b;border-radius:18px;padding:7px 11px;font-size:13.5px;font-weight:700}
+.chip.on{background:#123f6b;color:#fff}
+.bar{height:7px;background:#dde6ef;border-radius:4px;overflow:hidden;margin-bottom:8px}.bar i{display:block;height:100%;background:#123f6b}
+.qhead{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:#66788a;margin-bottom:6px;gap:6px}
+.qhead button{border:1px solid #aab;background:#fff;border-radius:10px;padding:3px 8px;font-size:12px}
+.tag{display:inline-block;font-size:11.5px;font-weight:800;color:#fff;background:#123f6b;border-radius:6px;padding:1px 7px;margin-bottom:6px}
+.en{font-family:Georgia,"Times New Roman",serif;font-size:19px;line-height:1.75}
+.en.big{font-size:21px}
+.sent{background:#f3f7fb;border-radius:10px;padding:10px 12px;margin:6px 0 10px}
+.hl{background:#ffe9a8;border-bottom:3px solid #e0a000;border-radius:3px;padding:0 2px}
+.art{color:#c2571a;font-weight:700;border:1.5px solid #e88a3c;border-radius:50%;padding:0 3px}
+.sl{color:#9aa;margin:0 3px}
+.qtext{font-size:18px;line-height:1.6;margin:6px 0;font-weight:700}
+.ja{font-size:16.5px;line-height:1.8}
+.choice{display:block;width:100%;text-align:left;font-size:16.5px;border:2px solid #d3dde8;background:#fff;border-radius:12px;padding:12px;margin:7px 0;color:#1d2733;line-height:1.45}
+.choice.enc{font-family:Georgia,serif;font-size:17.5px}
+.choice.ok{border-color:#2e7d32;background:#e8f5e9}.choice.ng{border-color:#c62828;background:#ffebee}
+.fb{border-radius:12px;padding:10px 12px;margin-top:8px;font-size:15px;line-height:1.7}
+.fb.ok{background:#e8f5e9}.fb.ng{background:#ffebee}
+.cks{font-size:19px;line-height:1.5;margin:2px 0 6px}.ck{display:inline-flex;flex-direction:column;vertical-align:top;cursor:pointer;border-radius:8px;padding:2px 4px;margin:2px 0;-webkit-tap-highlight-color:transparent}.ck:active,.ck.now{background:#fff1c9}.cke{font-family:Georgia,serif}.ckj{display:none;font-size:12.5px;color:#4a5a70;line-height:1.35;max-width:14em}.ckj.on{display:block}.ck.hid .cke{color:transparent;background:#dfe7f1;border-radius:6px}.ck.hid .cke *{color:transparent!important;border-color:transparent!important;background:transparent!important}.rset{background:#f4f7fb;border-radius:10px;padding:8px 10px;margin:8px 0}.rset .note{margin:4px 0 2px}
+.trrow{padding:6px 0;border-bottom:1px dashed #dde4ee}.trj{display:inline-block;margin-left:6px;color:#2b4a74;font-weight:600}
+.built{min-height:44px;padding:8px;border:2px dashed #c9d6e6;border-radius:10px;margin:6px 0;font-size:18px;line-height:1.6}.dw-ok{color:#2e7d32}.dw-ng{color:#c62828;text-decoration:underline wavy;font-weight:700}.dw-art{border:1.5px solid #e07b24;border-radius:50%;padding:0 3px}
+.blank{background:#dfe7f1;color:transparent;border-radius:6px;padding:0 4px;cursor:pointer;-webkit-user-select:none;user-select:none}.blank.open{background:#e8f4e8;color:inherit;font-weight:700}
+.sumP{font-size:16px;line-height:2.1;margin:4px 0 12px}
+.ex{background:#fff8e6;border-radius:10px;padding:10px;font-size:14.5px;line-height:1.7;margin-top:8px}
+.ansbox{font-size:19px;font-weight:800;color:#123f6b;background:#e6eef7;border-radius:12px;padding:12px;margin:8px 0;line-height:1.6}
+.ansbox.en{font-weight:400;color:#1d2733}
+.score{font-size:42px;font-weight:900;color:#123f6b;text-align:center}
+.spk{border:0;background:#e3edf7;color:#123f6b;border-radius:999px;font-size:14px;font-weight:800;padding:6px 12px;margin:3px 4px 3px 0}
+.hint{font-family:Georgia,serif;font-size:19px;line-height:2;letter-spacing:.5px;word-spacing:6px}
+.hint .ac{display:inline-block;min-width:22px;text-align:center;color:#c2571a;border:1.5px solid #e88a3c;border-radius:50%;line-height:20px;font-size:15px}
+.tiles{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.tile{border:2px solid #123f6b;background:#fff;color:#123f6b;border-radius:10px;padding:8px 10px;font-family:Georgia,serif;font-size:16px}
+.tile.used{opacity:.25}
+.built{min-height:60px;background:#f3f7fb;border:2px dashed #b9c8d8;border-radius:10px;padding:8px;font-family:Georgia,serif;font-size:17px;line-height:1.7}
+.slist .it{border-bottom:1px solid #e3ebf3;padding:10px 0}
+.spkr{display:inline-block;background:#fde7c8;color:#8a4b00;border-radius:6px;font-size:12px;font-weight:800;padding:0 6px;margin-right:4px}
+.slist .num{display:inline-block;background:#123f6b;color:#fff;border-radius:6px;font-size:12px;font-weight:800;padding:0 6px;margin-right:4px}
+.cnt{font-size:12px;color:#2e7d32;font-weight:800;margin-left:6px}
+.mist{border-bottom:1px solid #e3ebf3;padding:9px 0;font-size:14px;line-height:1.55}
+.mist .c{float:right;background:#c62828;color:#fff;border-radius:999px;padding:0 8px;font-weight:800;margin-left:6px;font-size:12px}
+.mist .a{color:#2e7d32;font-weight:800}
+.kw label{display:flex;align-items:center;gap:8px;font-size:15px;padding:7px 2px;border-bottom:1px solid #eee}
+.kw input{width:22px;height:22px;flex:none}
+.rec{display:flex;gap:8px;align-items:center;margin:8px 0}
+.rec button{flex:1;border:0;border-radius:12px;padding:12px;font-size:15px;font-weight:800;color:#fff;background:#c62828}
+.rec button.pl{background:#2e7d32}
+.resume{background:#fff7e8;border:2.5px solid #c2571a;border-radius:12px;padding:12px;margin-bottom:12px;font-size:14.5px;line-height:1.6}
+.mt{border-collapse:collapse;width:100%;font-size:14px}.mt td,.mt th{border:1px solid #bcc;padding:5px}
+.pt{font-size:14.5px;line-height:1.7}.pt li{margin:3px 0 3px 1.2em}
+input[type=search]{width:100%;font-size:16px;padding:10px;border:2px solid #b9c8d8;border-radius:10px}
+.sel label{display:inline-flex;align-items:center;gap:4px;font-size:14px;margin:4px 8px 4px 0}
+.sel input{width:20px;height:20px}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:30;padding:30px 12px}
+.modal .in{background:#fff;border-radius:14px;max-width:640px;margin:0 auto;max-height:85vh;overflow:auto;padding:14px}
+#printArea{display:none}
+#pbar button{margin-left:8px;border:0;border-radius:8px;padding:5px 10px;font-weight:800;background:#fff;color:#123f6b}
+@media print{
+ @page{size:A4;margin:12mm}
+ body{background:#fff}header,.tab,.modal{display:none!important}
+ #printArea{display:block;color:#000}
+ .pp{page-break-after:always}.pp:last-child{page-break-after:auto}
+ .pp h1{font-size:14pt;border-bottom:2px solid #000;margin-bottom:3mm;display:flex;justify-content:space-between}
+ .pp h1 span{font-size:10pt;font-weight:400}
+ .pq{break-inside:avoid;margin-bottom:3mm;font-size:11pt;line-height:1.6}
+ .pq .e{font-family:Georgia,serif;font-size:11.5pt}
+ .pq .l{border-bottom:1px solid #555;height:8mm}
+ .pq .l2{border-bottom:1px solid #555;height:8mm}
+ .pa{font-size:10pt;line-height:1.55;margin-bottom:1.5mm;break-inside:avoid}
+}
+</style></head><body>
+<header><h1></h1><div class="sub">単語 → 文法 → 構文 → 内容理解 → その他 → 音読 → 和訳 → 暗記</div><div class="sub"><a href="index.html" style="color:#fff">📚 課の一覧へ（ほかの課に切りかえる）</a></div>
+<nav><button data-t="home" class="on"><i>🏠</i>ホーム画面</button><button data-t="text"><i>📖</i>本文を読む</button><button data-t="rank"><i>🏆</i>苦手な問題</button><button data-t="search"><i>🔍</i>さがす</button><button data-t="help"><i>❓</i>使い方</button></nav></header>
+
+<div class="tab show" id="home"></div>
+<div class="tab" id="text"></div>
+<div class="tab" id="play"></div>
+<div class="tab" id="rank"></div>
+<div class="tab" id="search"></div>
+<div class="tab" id="help"></div>
+<div id="pbar" style="display:none;position:fixed;left:0;right:0;bottom:0;z-index:20;background:#123f6b;color:#fff;padding:10px 12px;font-size:14px;font-weight:700"></div>
+<div class="modal" id="modal" onclick="if(event.target===this)closeM()"><div class="in" id="modalIn"></div></div>
+<div id="printArea"></div>
+
+<script>
+const D=(function(){
+ let L={},c=null;
+ try{L=JSON.parse(localStorage.getItem('eicomi_lessons')||'{}');c=localStorage.getItem('eicomi_cur')}catch(e){}
+ if(!c||!L[c]){location.replace('index.html');throw new Error('no lesson')}
+ return L[c].data;
+})();
+document.title=D.META.title;
+document.querySelector('header h1').textContent=D.META.icon+' '+D.META.lesson+'　'+D.META.name;
+</script>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const K=D.META.key;
+const PNUMS=[...new Set(D.SENT.map(s=>+String(s[0]).split('-')[0]))].sort((a,b)=>a-b);
+function lsGet(k,d){try{const v=localStorage.getItem(K+k);return v==null?d:JSON.parse(v)}catch(e){return d}}
+function lsSet(k,v){try{localStorage.setItem(K+k,JSON.stringify(v))}catch(e){}}
+function lsDel(k){try{localStorage.removeItem(K+k)}catch(e){}}
+let REC=lsGet('rec',{}),READ=lsGet('read',{}),PARTS=lsGet('parts',PNUMS.slice()),RATE=lsGet('rate',0.85);
+PARTS=PARTS.filter(n=>PNUMS.includes(n));
+const saveRec=()=>lsSet('rec',REC);
+let RLOG=lsGet('rlog',{});
+const dayKey=t=>{const d=new Date(t);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+// ===== データ整形 =====
+const SENT=D.SENT.map(s=>({id:s[0],no:s[1],p:+s[0].split('-')[0],en:s[2],ja:s[3],cj:s[4]||null,sp:s[5]||null}));
+const SBY={};SENT.forEach(s=>SBY[s.id]=s);
+const plain=en=>en.replace(/ \/ /g,' ').replace(/\s+/g,' ').trim();
+const pOf=id=>+String(id).split('-')[0];
+function artHTML(t){return esc(t).replace(/\b(a|an|the|A|An|The)\b/g,'<span class="art">$1</span>')}
+function enHTML(s,target,slash){
+ let t=slash?s.en:plain(s.en);let h=artHTML(t);
+ if(slash)h=h.replace(/ \/ /g,'<span class="sl">/</span>');
+ if(target){const parts=target.replace(/（.*?）/g,'').split(' / ').map(x=>x.trim()).filter(x=>x&&x!=='～');
+  parts.forEach(w=>{const ws=w.split('～').map(x=>x.trim()).filter(Boolean);ws.forEach(x=>{let nth=1;const mm=x.match(/^(.*)@(\d+)$/);if(mm){x=mm[1];nth=+mm[2]}const e=esc(x).split(/ +/).map(w=>{const q=w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');return /^(a|an|the)$/i.test(w)?'<span class="art">'+q+'</span>':q}).join('(?:\\s|<span class="sl">/</span>)+');try{let c=0;const sL=/^[A-Za-z]/.test(x),eL=/[A-Za-z]$/.test(x);h=h.replace(new RegExp('(?![^<]*>)('+e+')'+(eL?'(?![A-Za-z])':''),'g'),(m0,g1,off,str)=>{const pv=str[off-1];if(sL&&pv&&/[A-Za-z]/.test(pv))return m0;return ++c===nth?'<span class="hl">'+m0+'</span>':m0})}catch(err){}})})}
+ return h;
+}
+const sLabel=id=>{const s=SBY[id];return s?`Part ${s.p} ${s.no}`:''};
+// 問題を共通の形に
+const Q={};
+function addQ(o){Q[o.id]=o;return o}
+D.VOC.forEach((v,i)=>{addQ({id:'v'+i,k:'単語',p:v[0]||1,en:v[1],ja:v[2],note:v[3],pos:v[4]||'',dist:v[5]||[]})});
+// 英英定義：VOC の7つ目（英語の定義）から。誤答は同じ品詞の課の語
+D.VOC.forEach((v,i)=>{if(!v[6])return;const used=new Set([v[1].toLowerCase()]);const ds=[];const add=x=>{const k=x[1].toLowerCase();if(!used.has(k)&&ds.length<3){used.add(k);ds.push(x[1])}};
+ shuffle(D.VOC.filter(x=>x[4]===v[4]&&x[6])).forEach(add);shuffle(D.VOC.filter(x=>x[4]===v[4])).forEach(add);shuffle(D.VOC).forEach(add);
+ addQ({id:'d'+i,k:'英英',p:v[0]||1,en:v[1],ja:v[2],def:v[6],pos:v[4]||'',note:v[3],q:v[6],a:v[1],ch:[v[1],...ds],enc:true})});
+D.IDI.forEach((v,i)=>{addQ({id:'i'+i,k:'熟語',p:v[0],en:v[1],ja:v[2],dist:v[3]||[]})});
+let COURSE=lsGet('level','standard'),LEVEL=COURSE;
+const ORDER=['basic','standard','advanced','master'];
+const LVS={basic:'B',standard:'S',advanced:'A',master:'M'};
+const okMode=m=>ORDER.indexOf(m)<=ORDER.indexOf(COURSE);
+const LVN={basic:'Basic',standard:'Standard',advanced:'Advanced',master:'Master'};
+const LVD={basic:'4択（文法は訳語つき）',standard:'4択（文法名だけ）',advanced:'選択肢なし。自分で言ってから答えを見る',master:'選択肢なし＋英語で入力（構文の答え・文法の書き換え）'};
+// 「受動態｜～と呼ばれる」→ Basic は訳語つき、それ以外は文法名だけ
+const fl=c=>{const [a,b]=String(c).split('｜');return b?`${a}（${b}）`:a};
+const lb=c=>LEVEL==='basic'?fl(c):String(c).split('｜')[0];
+function setLevel(v){COURSE=v;LEVEL=v;lsSet('level',v);renderHome()}
+const STN={2:'文法',3:'構文',5:'その他',7:'和訳',8:'暗記',9:'部分英作',10:'英問英答'};
+const MDESC={2:{basic:'4択（文法名＋訳語）',standard:'4択（文法名だけ）',advanced:'選択肢なし。自分で言う',master:'選択肢なし＋書き換えを入力'},
+ 3:{basic:'4択',standard:'4択',advanced:'選択肢なし。自分で言う',master:'英語で入力'},
+ 5:{basic:'4択',standard:'4択',advanced:'文の空所に入れる形を言う',master:'文の空所に入れる形を入力'},
+ 8:{basic:'まとまりを正しい順に並べる',standard:'まとまりごとに、語を正しい順に並べる',advanced:'頭文字ヒントを見て、英文を言う・書く',master:'ヒントなしで英文を入力（自動で採点）'},
+ 9:{basic:'語を正しい順に並べる',standard:'頭文字ヒントを見て英語で書く',advanced:'ヒントなしで英語で書く',master:'ヒントなしで英語で書く（冠詞まで採点）'},
+ 10:{basic:'英語の答えを4択で選ぶ',standard:'英語の答えを4択で選ぶ',advanced:'英語で答えを言ってから確かめる',master:'英語で答えを入力（キーワードで採点）'},
+ 7:{basic:'センスグループを1つずつ訳す',standard:'間ありの音声で、まとまりごとに訳す',advanced:'1文を通して訳す',master:'英文を見ずに、音声だけで訳す'}};
+function stageList(n,m){if(n===2)return pick(m==='master'?['文法','書換']:['文法']);if(n===3)return pick(['構文']);if(n===5)return pick(['その他']);if(n===9)return pick(['英作']).sort(sortS);if(n===10)return pick(['英問']);return pick([n===8?'暗記':'和訳']).sort(sortS)}
+function startMode(n,m){if(!okMode(m))return;LEVEL=m;closeM();run(stageList(n,m),'four',`${STN[n]}（${LVS[m]}モード）`)}
+function startLadder(n){const ms=ORDER.filter(okMode);let ids=[],mm=[];
+ if(n===7||n===8||n===9){stageList(n,'basic').forEach(o=>ms.forEach(m=>{ids.push(o);mm.push(m)}))}
+ else ms.forEach(m=>stageList(n,m).forEach(o=>{ids.push(o);mm.push(m)}));
+ if(!needRange(ids))return;LEVEL=ms[0];closeM();run(ids,'four',`${STN[n]}（${ms.map(m=>LVS[m]).join('→')}）`);S.ms=mm;saveProg()}
+function modeRow(n){const ms=ORDER.filter(okMode);
+ return `<p class="note">${LVN[COURSE]} コース：${ms.map(m=>LVS[m]).join('・')} モードが使えます（コースはホーム画面で変えられます）。</p>`+ORDER.map(m=>okMode(m)?`<button class="btn ${m==='basic'?'':'sub'}" onclick="startMode(${n},'${m}')"><b>${LVS[m]}モード</b>　<span style="font-weight:400;font-size:13px">${MDESC[n][m]}</span></button>`:`<button class="btn ghost" disabled style="opacity:.45">🔒 ${LVS[m]}モード（${LVN[m]} コース以上）</button>`).join('')+(ms.length>1?`<button class="btn org" onclick="startLadder(${n})">🪜 B から順に（${ms.map(m=>LVS[m]).join('→')}）</button>`:'')}
+const LV=(D.LV||[]).map(x=>({en:x[0],ja:x[1],pos:x[2]||''}));
+// 誤答3つ：①つづりが似た語 ②意味が近い語（データで用意）③レベル別リストから同じ品詞をランダム
+function vocChoices(o){const out=[],used=new Set([o.ja]);const add=x=>{if(x&&!used.has(x)&&out.length<3){used.add(x);out.push(x)}};
+ const d=o.dist||[];d.slice(0,2).forEach(add);
+ if(o.k==='単語'&&o.pos){shuffle(LV.filter(x=>x.pos===o.pos&&x.en.toLowerCase()!==o.en.toLowerCase())).slice(0,6).forEach(x=>add(x.ja))}
+ d.slice(2).forEach(add);
+ if(out.length<3){shuffle(Object.values(Q).filter(x=>x.k===o.k&&x.ja!==o.ja&&(!o.pos||x.pos===o.pos)&&(o.k!=='熟語'||/[AB～]/.test(x.ja)===/[AB～]/.test(o.ja)))).forEach(x=>add(x.ja))}
+ if(out.length<3){shuffle(Object.values(Q).filter(x=>x.k===o.k)).forEach(x=>add(x.ja))}
+ return [o.ja,...out]}
+D.GQ.forEach((g,i)=>{const ch=g[4]?[g[3],...shuffle(D.P[g[4]].filter(x=>x!==g[3])).slice(0,3)]:[g[3],...g[5]];const rw=g[7]||null;addQ({id:'g'+i,k:'文法',s:g[0],p:pOf(g[0]),w:g[1],q:g[2],a:g[3],ch,ex:g[6],rw});
+ if(rw)addQ({id:'w'+i,k:'書換',s:g[0],p:pOf(g[0]),w:g[1],q:rw[0],a:rw[1],alt:rw[2]||[],ex:g[6]})});
+D.RQ.forEach((r,i)=>addQ({id:'r'+i,k:'構文',s:r[0],p:pOf(r[0]),w:r[1],q:r[2],a:r[3],ja:r[4],ch:[r[3],...r[5]],enc:true,ex:r[6]||'',alt:r[7]||[]}));
+D.CQ.forEach((c,i)=>addQ({id:'c'+i,k:'内容',p:c[0],q:c[1],a:c[2],ch:[c[2],...c[3]],ex:c[4]||'',es:c[5]||'',ew:c[6]||'',sum:c[7]||''}));
+D.OQ.forEach((o,i)=>addQ({id:'o'+i,k:'その他',p:0,cat:o[0],q:o[1],a:o[2],ch:[o[2],...o[3]],ex:o[4]||'',hq:o[5]||null}));
+(D.TF||[]).forEach((x,i)=>addQ({id:'t'+i,k:'一致',p:x[0],q:x[1],a:x[2]?'正しい':'正しくない',tf:!!x[2],ex:x[3]||'',es:x[4]||'',ew:x[5]||''}));
+(D.EQ||[]).forEach((x,i)=>addQ({id:'e'+i,k:'英問',p:x[0],q:x[1],a:x[2],ch:[x[2],...(x[3]||[])],kw:x[4]||[],alt:x[5]||[],ex:x[6]||'',es:x[7]||'',ew:x[8]||'',enc:true}));
+D.SENT.forEach(s=>{const cs=s[2].split(' / '),cj=s[4];if(!cj||cj.length!==cs.length||cs.length<2)return;cs.forEach((c,k)=>{if(c.split(' ').length<3)return;addQ({id:'w'+s[0]+'_'+k,k:'英作',s:s[0],p:+s[0].split('-')[0],ck:k,q:cj[k],a:c.replace(/^["“]|["”]$/g,'')})})});
+D.XQ.forEach((x,i)=>addQ({id:'x'+i,k:'説明',s:x[0],p:x[0]?pOf(x[0]):0,q:x[1],hint:x[2],kw:x[3],model:x[4]}));
+SENT.forEach(s=>{addQ({id:'t'+s.id,k:'和訳',s:s.id,p:s.p});addQ({id:'m'+s.id,k:'暗記',s:s.id,p:s.p})});
+const inRange=o=>!o.p||PARTS.includes(o.p);
+// ===== 音声 =====
+let enVoice=null;
+function pickVoice(){if(!('speechSynthesis' in window))return;const vs=speechSynthesis.getVoices();enVoice=vs.find(v=>/en-US/i.test(v.lang)&&/Samantha|Google US|Allison|Ava/i.test(v.name))||vs.find(v=>/en-US/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null}
+if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
+function speak(t,onend){if(!('speechSynthesis' in window)){onend&&onend();return}try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(plain(t).replace(/～/g,' '));u.lang='en-US';if(enVoice)u.voice=enVoice;u.rate=RATE;u.onend=()=>onend&&onend();u.onerror=()=>{};speechSynthesis.speak(u)}catch(e){}}
+function stopSpeak(){try{speechSynthesis.cancel()}catch(e){}}
+// ===== タブ =====
+function go(t){stopPlay&&PLAY&&stopPlay();stopSpeak();document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('show',x.id===t));window.scrollTo(0,0);
+ if(t==='home')renderHome();if(t==='text')renderText();if(t==='rank')renderRank();if(t==='search')renderSearch();if(t==='help')renderHelp()}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>go(b.dataset.t));
+function openM(h){$('#modalIn').innerHTML=h;$('#modal').style.display='block'}
+function closeM(){$('#modal').style.display='none'}
+// ===== ホーム =====
+const STEPS=[
+ {n:1,t:'単語・熟語',s:'意味を言える／英語で言える',kinds:['単語','熟語','英英']},
+ {n:2,t:'文法',s:'この that は？ to ～ は何用法？',kinds:['文法']},
+ {n:3,t:'構文',s:'it・they は何を指す？ 主語はどこまで？',kinds:['構文']},
+ {n:4,t:'内容理解',s:'日本語で内容を確認・英文の内容一致・英問英答',kinds:['内容','一致','英問']},
+ {n:5,t:'その他',s:'原形・単数形・発音・数字・言いかえ',kinds:['その他']},
+ {n:6,t:'音読',s:'聞いて、まねして、5回読む',kinds:[]},
+ {n:7,t:'和訳',s:'英文を見て、日本語に',kinds:['和訳']},
+ {n:8,t:'暗記',s:'和訳を見て、英文を言う・書く・部分英作',kinds:['暗記','英作']},
+];
+function stat(kinds){const ids=Object.values(Q).filter(o=>kinds.includes(o.k)&&inRange(o)).map(o=>o.id);const done=ids.filter(id=>REC[id]&&REC[id].last==='o').length;return [done,ids.length]}
+function renderHome(){
+ const p=lsGet('prog',null);let h='';
+ if(p&&p.ids&&p.i<p.ids.length)h+=`<div class="resume">📌 <b>続きがあります</b>：${esc(p.title)}　${p.i+1}問目／${p.ids.length}問<button class="btn org" onclick="resume()">▶ 続きから再開</button><button class="btn ghost" onclick="lsDel('prog');renderHome()">最初からやり直す</button></div>`;
+ h+=`<div class="card"><h2>コース</h2><div class="row">${ORDER.map(k=>`<button class="chip ${COURSE===k?'on':''}" onclick="setLevel('${k}')">${LVN[k]}</button>`).join('')}</div><p class="note"><b>${LVN[COURSE]} コース</b>：各段階で ${ORDER.filter(okMode).map(m=>LVS[m]).join('・')} モードが使えます。B＝Basic、S＝Standard、A＝Advanced、M＝Master。</p></div>`;
+ h+=`<div class="card"><h2>範囲（Part）</h2><div class="sel">${PNUMS.map(n=>`<label><input type="checkbox" class="pt" value="${n}" ${PARTS.includes(n)?'checked':''}>${n}</label>`).join('')}</div><div class="row"><button class="chip" onclick="setAll(1)">全部</button><button class="chip" onclick="setAll(0)">全部はずす</button></div></div>`;
+ h+=STEPS.map(s=>{let pr='';if(s.n===6){const ids=SENT.filter(x=>PARTS.includes(x.p));const d=ids.filter(x=>(READ[x.id]||0)>=5).length;pr=`5回読んだ<br>${d}/${ids.length}`}else{const [d,n]=stat(s.kinds);pr=`⭕ ${d}/${n}`}
+  return `<button class="step" onclick="openStep(${s.n})"><span class="n">${s.n}</span><span><div class="t">${s.t}</div><div class="s">${s.s}</div></span><span class="pr">${pr}</span></button>`}).join('');
+ h+=`<button class="step" onclick="openExplain()"><span class="n x">💬</span><span><div class="t">自分の言葉で説明</div><div class="s">録音して、キーワードをチェック</div></span><span class="pr">${stat(['説明']).join('/')}</span></button>
+ <button class="step" onclick="openMatome()"><span class="n x">📚</span><span><div class="t">文法まとめ</div><div class="s">${D.MATOME.slice(0,4).map(m=>esc(m[0])).join('・')}${D.MATOME.length>4?'など':''}</div></span></button>
+ <button class="step" onclick="openPrint()"><span class="n x">🖨</span><span><div class="t">プリントを作る</div><div class="s">和訳・暗記・単語・熟語・指示語のテスト</div></span></button>
+ <button class="step" onclick="openReport()"><span class="n x">📋</span><span><div class="t">先生に報告する</div><div class="s">今日の学習と苦手を文章にして LINE で送る</div></span></button>
+ <button class="step" onclick="startMix()"><span class="n x">🎯</span><span><div class="t">総合テスト（ランダム30問）</div><div class="s">1〜8 をまぜて出題</div></span></button>
+ <div class="card"><h2>🔊 読み上げの速さ</h2><div class="row">${[[0.7,'ゆっくり'],[0.85,'ふつう'],[1,'速い']].map(r=>`<button class="chip ${RATE===r[0]?'on':''}" onclick="RATE=${r[0]};lsSet('rate',RATE);renderHome()">${r[1]}</button>`).join('')}</div><p class="note">音が出ないときは、LINEの中ではなく Safari（Androidは Chrome）で開き、マナーモードを解除してください。</p></div>`;
+ $('#home').innerHTML=h;
+ document.querySelectorAll('.pt').forEach(c=>c.onchange=()=>{PARTS=[...document.querySelectorAll('.pt:checked')].map(x=>+x.value);lsSet('parts',PARTS)});
+}
+function setAll(v){PARTS=v?PNUMS.slice():[];lsSet('parts',PARTS);renderHome()}
+function pick(kinds,extra){return Object.values(Q).filter(o=>kinds.includes(o.k)&&inRange(o)&&(!extra||extra(o)))}
+function needRange(l){if(!l.length){alert('範囲（Part）をえらんでください');return false}return true}
+function openStep(n){
+ const S=STEPS[n-1];let h=`<h2>${n}. ${S.t}</h2>`;
+ const b=(label,fn,cls)=>`<button class="btn ${cls||''}" onclick="closeM();${fn}">${label}</button>`;
+ if(n===1)h+=`<h3>単語</h3>`+b('英語 → 意味（4択）',"run(pick(['単語']),'four','単語：英語→意味','v2j')")+b('✏️ 意味 → 英語を書く（頭文字ヒント）',"TYPEH=1;run(pick(['単語']),'type','単語：書く（ヒント）','j2v')",'org')+b('✏️ 意味 → 英語を書く（ヒントなし）',"TYPEH=2;run(pick(['単語']),'type','単語：書く（ヒントなし）','j2v')",'org')+b('意味 → 英語（声に出して思い出す）',"run(pick(['単語']),'card','単語：意味→英語','j2v')",'sub')
+  +`<h3>熟語</h3>`+b('英語 → 意味（4択）',"run(pick(['熟語']),'four','熟語：英語→意味','v2j')")+b('✏️ 意味 → 英語を書く（頭文字ヒント）',"TYPEH=1;run(pick(['熟語']),'type','熟語：書く（ヒント）','j2v')",'org')+b('✏️ 意味 → 英語を書く（ヒントなし）',"TYPEH=2;run(pick(['熟語']),'type','熟語：書く（ヒントなし）','j2v')",'org')+b('意味 → 英語（声に出して思い出す）',"run(pick(['熟語']),'card','熟語：意味→英語','j2v')",'sub')
+  +(pick(['英英']).length?`<h3>英英定義（英語の説明 → 語）</h3>`+b('英語の説明 → 語（4択）',"run(pick(['英英']),'four','英英定義')")+b('✏️ 英語の説明 → 語を書く（ヒント）',"TYPEH=1;run(pick(['英英']),'type','英英定義：書く（ヒント）')",'org')+b('英語の説明 → 語（声に出して思い出す）',"run(pick(['英英']),'card','英英定義')",'sub'):'');
+ if(n===2)h+=modeRow(2)+b('📝 思い出す（○×を自分で）',"run(pick(['文法']),'card','文法')",'ghost')+b('📚 文法まとめを見る','openMatome()','ghost');
+ if(n===3)h+=modeRow(3)+b('📝 思い出す（○×を自分で）',"run(pick(['構文']),'card','構文')",'ghost');
+ if(n===5)h+=modeRow(5);
+ if(n===4)h+=`<p class="note">問題は本文の順番に出ます。全部解くと、あらすじがつかめます。</p>`;
+ if(n===4){const k=S.kinds[0];const lst=n===4?`pick(['${k}']).sort((a,b)=>(a.p-b.p)||(sIdx(a.es)-sIdx(b.es)))`:`pick(['${k}'])`;h+=b('4択で解く',`run(${lst},'four','${S.t}')`)+b('📝 思い出す（○×を自分で）',`run(pick(['${k}']),'card','${S.t}')`,'sub');if(n===4){h+=b('📖 あらすじで確認（答えをかくして読む）','openSummary()','ghost');if(pick(['一致']).length)h+=`<h3>英文の内容一致</h3>`+b('⭕❌ 英文が本文の内容に合うか判断する',"run(pick(['一致']),'four','英文の内容一致')",'org');if(pick(['英問']).length)h+=`<h3>英問英答（英語の質問に英語で答える）</h3>`+modeRow(10)}}
+ if(n===6){openRead();return}
+ if(n===7)h+=`<p class="note">声に出して日本語に訳してから、和訳で確かめよう。</p>`+modeRow(7);
+ if(n===8)h+=`<h3>部分英作（日本語を見て、本文の一部を英語で書く）</h3>`+(pick(['英作']).length?modeRow(9):'<p class="note">（このデータにはセンスグループごとの和訳がないため使えません）</p>')+`<h3>1文まるごと暗記</h3>`;
+ if(n===8)h+=`<p class="note">和訳を見て、英文を組み立てる・言う・書く。オレンジの◯は冠詞（a / an / the）。暗記のとき特に注意！</p>`+modeRow(8)+(okMode('advanced')?b('📝 語数だけヒントで言う（A と M の間）',"MEM=2;run(pick(['暗記']).sort(sortS),'card','暗記：語数ヒント')",'ghost'):'');
+ h+=`<button class="btn ghost" onclick="closeM()">とじる</button>`;openM(h)
+}
+const sortS=(a,b)=>SENT.findIndex(s=>s.id===a.s)-SENT.findIndex(s=>s.id===b.s);
+let MEM=1;
+function startMix(){const l=shuffle(pick(['単語','熟語','英英','文法','構文','内容','その他','和訳','暗記'])).slice(0,30);MEM=1;run(l,'four','総合テスト')}
+// ===== 出題エンジン =====
+let S=null;
+function run(list,mode,title,dir,keep){
+ if(!keep){if(!needRange(list))return;S={ids:list.map(o=>o.id),i:0,ok:0,miss:[],mode,title,dir:dir||'',mem:MEM,th:TYPEH,lv:LEVEL}}
+ saveProg();go('play');draw()
+}
+function saveProg(){if(S)lsSet('prog',{ids:S.ids,i:S.i,ok:S.ok,miss:S.miss,mode:S.mode,title:S.title,dir:S.dir,mem:S.mem,th:S.th,lv:S.lv,ms:S.ms})}
+function resume(){const p=lsGet('prog',null);if(!p)return;S=p;MEM=p.mem||1;TYPEH=p.th||1;go('play');draw()}
+function mark(id,ok){const r=REC[id]||{n:0,x:0,h:[]};r.n++;if(!ok){r.x++;if(!S.miss.includes(id))S.miss.push(id)}else S.ok++;r.last=ok?'o':'x';r.h=(r.h||[]).slice(-9);r.h.push([Date.now(),ok?1:0]);REC[id]=r;saveRec()}
+function head(o){return `<div class="bar"><i style="width:${S.i/S.ids.length*100}%"></i></div><div class="qhead"><span>${esc(S.title)}　${S.i+1}/${S.ids.length}</span><span><button onclick="showMissNow()">まちがえた問題</button> <button onclick="quit()">中断してホーム画面へ</button></span></div><span class="tag">${({'書換':'書き換え','内容':'内容理解','一致':'内容一致','英問':'英問英答','英作':'部分英作','英英':'英英定義'})[o.k]||o.k}${(o.k==='文法'||o.k==='書換'||o.k==='構文'||o.k==='和訳'||o.k==='暗記'||o.k==='英作'||o.k==='英問'||(o.k==='その他'&&o.hq))&&S.mode!=='card'?'　'+LVS[LEVEL]+'モード':''}${o.s?'　'+sLabel(o.s):o.p?'　Part '+o.p:''}${o.cat?'　'+o.cat:''}</span>`}
+function draw(){
+ if(S.i>=S.ids.length){finish();return}
+ const o=Q[S.ids[S.i]];if(!o){S.i++;draw();return}
+ if(S.ms&&S.ms[S.i])LEVEL=S.ms[S.i];else if(S.lv)LEVEL=S.lv;
+ const p=$('#play');let h=`<div class="card">${head(o)}`;let done=false;
+ const mode=(o.k==='和訳'||o.k==='暗記'||o.k==='説明'||((o.k==='文法'||o.k==='構文')&&(LEVEL==='advanced'||LEVEL==='master')))?'card':S.mode;
+ if(o.k==='その他'&&o.hq&&(LEVEL==='advanced'||LEVEL==='master')){const v=Object.assign({},o,{q:o.hq[0],a:o.hq[1],alt:o.hq[2]||[]});
+  if(LEVEL==='master'){h+=rwBody(v)+'</div>';p.innerHTML=h;bindRw(v);window.scrollTo(0,0);return}
+  h+=`<div class="qtext">${esc(v.q)}</div><div class="note">Advanced：自分で答えを言ってから、答えを見よう。</div><div id="area"><button class="btn sub" id="rv">答えを見る</button></div></div>`;p.innerHTML=h;
+  $('#rv').onclick=()=>{$('#area').innerHTML=`<div class="ansbox en" style="font-size:21px">${esc(v.a)}</div>${v.ex?`<div class="ex">📘 ${esc(v.ex)}</div>`:''}<div class="two"><button class="btn ok" id="o1">⭕ できた</button><button class="btn ng" id="x1">❌ まだ</button></div>`;speak(v.a);
+   const fin=ok=>{if(done)return;done=true;mark(o.id,ok);nx()};$('#o1').onclick=()=>fin(true);$('#x1').onclick=()=>fin(false)};
+  window.scrollTo(0,0);return}
+ if(o.k==='構文'&&LEVEL==='master'){h+=rwBody(o)+'</div>';p.innerHTML=h;bindRw(o);window.scrollTo(0,0);return}
+ if(o.k==='書換'){h+=rwBody(o)+'</div>';p.innerHTML=h;bindRw(o);window.scrollTo(0,0);return}
+ // 問題文
+ if(o.k==='英英'){if(S.mode==='type'){h+=typeBody(o)+'</div>';p.innerHTML=h;bindType(o);window.scrollTo(0,0);return}
+  h+=`<div class="note">この英語の説明に合う語は？</div><div class="qtext en" style="font-family:Georgia,serif">${esc(o.def)}</div>`}
+ else if(o.k==='単語'||o.k==='熟語'){
+  const v2j=S.dir!=='j2v';
+  if(S.mode==='type'){h+=typeBody(o);h+='</div>';$('#play').innerHTML=h;bindType(o);window.scrollTo(0,0);return}
+  h+=v2j?`<div class="hint" style="font-size:24px">${esc(o.en)}</div><button class="spk" onclick="speak(Q['${o.id}'].en)">🔊</button><div class="note">意味は？</div>`:`<div class="qtext">${esc(o.ja)}</div><div class="note">英語で言うと？（言ってから答えを見る）</div>`;
+  if(mode==='four'&&v2j){o.ch=vocChoices(o);o.a=o.ja}
+  if(v2j&&lsGet('autosp',true))setTimeout(()=>speak(o.en),300);
+ }else if(o.k==='和訳'&&S.mode!=='card'){h+=trBody(o)+'</div>';p.innerHTML=h;bindTr(o);window.scrollTo(0,0);return}
+ else if(o.k==='一致'){h+=tfBody(o)+'</div>';p.innerHTML=h;bindTF(o);window.scrollTo(0,0);return}
+ else if(o.k==='英作'){h+=ecBody(o)+'</div>';p.innerHTML=h;bindEC(o);window.scrollTo(0,0);return}
+ else if(o.k==='英問'&&(LEVEL==='advanced'||LEVEL==='master')){h+=eqBody(o)+'</div>';p.innerHTML=h;bindEQ(o);window.scrollTo(0,0);return}
+ else if(o.k==='英問'){h+=`<div class="qtext en" style="font-family:Georgia,serif">${esc(o.q)}</div><div class="note">英語の答えとして正しいものを選ぼう。</div>`}
+ else if(o.k==='暗記'&&S.mode!=='card'){h+=memBody(o)+'</div>';p.innerHTML=h;bindMem(o);window.scrollTo(0,0);return}
+ else if(o.k==='和訳'){const s=SBY[o.s];h+=`<div class="note">声に出して日本語に訳そう。</div><div class="sent en big">${enHTML(s,null,true)}</div><button class="spk" onclick="speak(SBY['${s.id}'].en)">🔊 聞く</button>`}
+ else if(o.k==='暗記'){const s=SBY[o.s];h+=`<div class="ja sent">${esc(s.ja)}</div>`;h+=memHint(s)}
+ else if(o.k==='説明'){h+=explainBody(o)}
+ else{if(o.s)h+=`<div class="sent en">${enHTML(SBY[o.s],o.w,true)}</div>`;h+=`<div class="qtext">${esc(o.q)}</div>`}
+ // 答え方
+ if(o.k==='説明'){h+='</div>';p.innerHTML=h;bindExplain(o);window.scrollTo(0,0);return}
+ if(mode==='four'&&o.ch&&o.k!=='和訳'&&o.k!=='暗記'){
+  h+=shuffle(o.ch).map(c=>`<button class="choice ${o.enc||/^[A-Za-z]/.test(c)&&!/[ぁ-んァ-ン一-龥]/.test(c)?'enc':''}" data-v="${esc(c)}">${esc(o.k==='文法'?lb(c):c)}</button>`).join('')+`<div id="fb"></div></div>`;
+  p.innerHTML=h;
+  p.querySelectorAll('.choice').forEach(b=>b.onclick=()=>{if(done)return;done=true;const ok=b.dataset.v===o.a;
+   p.querySelectorAll('.choice').forEach(x=>{if(x.dataset.v===o.a)x.classList.add('ok')});if(!ok)b.classList.add('ng');mark(o.id,ok);saveProg();
+   $('#fb').innerHTML=`<div class="fb ${ok?'ok':'ng'}"><b>${ok?'⭕ 正解！':'❌ 正解は「'+esc(fl(o.a))+'」'}</b></div>${afterHTML(o)}<button class="btn" onclick="nx()">${S.i+1<S.ids.length?'次へ':'結果を見る'}</button>`;bindAfter(o)});
+ }else{
+  h+=`<div id="area"><button class="btn sub" id="rv">答えを見る</button></div></div>`;p.innerHTML=h;
+  $('#rv').onclick=()=>{$('#area').innerHTML=revealHTML(o)+afterHTML(o)+`<div class="two"><button class="btn ok" id="o1">⭕ できた</button><button class="btn ng" id="x1">❌ まだ</button></div>`;bindAfter(o);
+   if(o.k==='暗記'){speak(SBY[o.s].en)}
+   const fin=ok=>{if(done)return;done=true;mark(o.id,ok);nx()};$('#o1').onclick=()=>fin(true);$('#x1').onclick=()=>fin(false)};
+  if(o.k==='暗記'&&S.mem===4)bindTiles(SBY[o.s]);
+ }
+ window.scrollTo(0,0);
+}
+function revealHTML(o){
+ if(o.k==='単語'||o.k==='熟語'){return S.dir==='j2v'?`<div class="ansbox en" style="font-size:22px">${esc(o.en)}</div><button class="spk" onclick="speak(Q['${o.id}'].en)">🔊</button>`:`<div class="ansbox">${esc(o.ja)}</div>`}
+ if(o.k==='和訳'){const s=SBY[o.s];return `<div class="ansbox" style="font-weight:600">${esc(s.ja)}</div>`+pointsHTML(s.id,true)}
+ if(o.k==='暗記'){const s=SBY[o.s];return `<div class="ansbox en">${enHTML(s,null,true)}</div><button class="spk" onclick="speak(SBY['${s.id}'].en)">🔊 もう一度</button><p class="note">オレンジの◯＝冠詞。a／the を言いまちがえていないか確認しよう。</p>`}
+ return `<div class="ansbox">${esc(fl(o.a))}</div>`;
+}
+function afterHTML(o){
+ const extra=[];if(o.note)extra.push(esc(o.note));
+ if(o.k==='文法'||o.k==='構文')return `<div id="why"><button class="btn ghost" id="whyb">💬 なぜ？を声に出して言ってから、解説を見る</button></div>`;
+ if((o.k==='内容'||o.k==='その他'||o.k==='英問')&&o.ex)return `<div class="ex">📘 ${esc(o.ex)}</div>${o.es&&SBY[o.es]?`<div class="note">根拠：${sLabel(o.es)}</div><div class="sent en">${enHTML(SBY[o.es],o.ew,true)}</div>`:''}`;
+ if(o.k==='英英')return `<div class="ex"><b>${esc(o.en)}</b>＝${esc(o.ja)}${o.note?'<br>'+esc(o.note):''}</div>`;
+ if(o.k==='単語'||o.k==='熟語')return (extra.length?`<div class="ex">${extra.join('<br>')}</div>`:'')+`<div class="note">${o.p?'Part '+o.p:''}</div>`;
+ return '';
+}
+function bindAfter(o){const b=document.getElementById('whyb');if(b)b.onclick=()=>{$('#why').innerHTML=`<div class="ex">${o.k==='構文'&&o.ja?`<b>${esc(o.a)}</b>＝${esc(o.ja)}<br>`:''}📘 ${esc(o.ex||('答え：'+fl(o.a)))}${o.rw?`<br>🔁 <b>書き換え</b>：<span class="en">${esc(o.rw[1])}</span>`:''}</div><p class="note">自分の説明と同じだった？ ちがったら、もう一度声に出して言おう。</p>`}}
+function nx(){S.i++;saveProg();draw()}
+function finish(){
+ lsDel('prog');const n=S.ids.length;
+ $('#play').innerHTML=`<div class="card"><h2>${esc(S.title)}　結果</h2><div class="score">${S.ok} / ${n}</div><p style="text-align:center;margin:6px 0">${S.ok===n?'🎉 全部⭕！ 次の段階へ進もう！':'❌の問題を、全部⭕になるまでくり返そう！'}</p>
+ ${S.miss.length?`<button class="btn org" onclick="retry()">❌だけもう一度（${S.miss.length}問）</button><button class="btn ghost" onclick="showMissNow()">❌の問題を見る</button>`:''}<button class="btn sub" onclick="go('home')">ホーム画面に戻る</button></div>`;
+}
+function retry(){const l=shuffle(S.miss).map(id=>Q[id]);S={ids:l.map(o=>o.id),i:0,ok:0,miss:[],mode:S.mode,title:S.title+'（❌だけ）',dir:S.dir,mem:S.mem,th:S.th,lv:S.lv};run(l,S.mode,S.title,S.dir,true)}
+function quit(){saveProg();go('home')}
+function qLine(o){
+ if(o.k==='単語'||o.k==='熟語')return `<b>${esc(o.en)}</b>　${esc(o.ja)}`;
+ if(o.k==='和訳'||o.k==='暗記'){const s=SBY[o.s];return `${sLabel(o.s)}　<span class="en" style="font-size:15px">${esc(plain(s.en))}</span><br>${esc(s.ja)}`}
+ if(o.k==='説明')return esc(o.q);
+ return `${o.s?sLabel(o.s)+'　':''}${esc(o.q)}<br><span class="a">→ ${esc(fl(o.a))}</span>`;
+}
+function showMissNow(){const l=(S&&S.miss)||[];openM(`<h2>まちがえた問題</h2>${l.length?l.map(id=>`<div class="mist">${qLine(Q[id])}</div>`).join(''):'<p class="note">まだありません。</p>'}<button class="btn ghost" onclick="closeM()">とじる</button>`)}
+// ===== 和訳（B：1つずつ／S：間あり音声／A：間なし／M：音声だけ） =====
+let GAPF=lsGet('gapf',1),TRTOK=0;
+function trCJ(s){const cs=chunks(s);return s.cj&&s.cj.length===cs.length?s.cj:null}
+function trBody(o){const s=SBY[o.s],cs=chunks(s),cj=trCJ(s),L=LEVEL;
+ const note={basic:'センスグループを1つずつ、声に出して訳そう。言えたら「和訳を見る」。',standard:'音声のまとまりの間に、頭の中で（声に出して）訳そう。',advanced:'1文を通して、声に出して訳そう。',master:'英文は見ないで、音声だけを聞いて訳そう。'}[L];
+ let h=`<div class="note">${note}</div>`;
+ if(L==='basic'){h+=`<div id="trb">${cs.map((c,k)=>`<div class="trrow" id="tr${k}" style="${k?'display:none':''}"><span class="en" style="font-size:19px">${artHTML(c)}</span> <button class="spk" onclick="speak(chunks(SBY['${s.id}'])[${k}])">🔊</button><div>${cj?`<button class="spk" onclick="trStep(${k},this)">和訳を見る</button><span class="trj" id="trj${k}" style="display:none">${esc(cj[k])}</span>`:`<button class="spk" onclick="trStep(${k},this)">訳せた → 次へ</button>`}</div></div>`).join('')}</div>`}
+ else{h+=`<div class="cks" id="trs">${cs.map((c,k)=>`<span class="ck${L==='master'?' hid':''}" data-k="${k}" onclick="trTap(this)"><span class="cke en">${artHTML(c)}</span>${cj?`<span class="ckj">${esc(cj[k])}</span>`:''}</span>`).join('<span class="sl">/</span>')}</div>`;
+  h+=`<div class="row"><button class="spk" onclick="trPlay()">▶ ${L==='standard'?'間ありで聞く':'聞く'}</button>${L==='standard'?[[1.6,'間：長め'],[1,'ふつう'],[0.6,'短め']].map(r=>`<button class="chip ${GAPF===r[0]?'on':''}" onclick="GAPF=${r[0]};lsSet('gapf',${r[0]});this.parentNode.querySelectorAll('.chip').forEach(x=>x.classList.remove('on'));this.classList.add('on')">${r[1]}</button>`).join(''):''}${L==='master'?`<button class="spk" onclick="document.querySelectorAll('#trs .ck').forEach(x=>x.classList.remove('hid'))">英文を見る</button>`:''}</div>`;
+  if(cj)h+=`<div class="note">まとまりを押すと、そこの和訳が出ます。</div>`}
+ h+=`<div id="trans" style="${L==='basic'?'display:none':''}"><button class="btn sub" onclick="trAll()">1文の和訳を全部見る</button></div>`;
+ return h}
+function trStep(k,btn){const j=$('#trj'+k);if(j&&j.style.display==='none'){j.style.display='inline';btn.style.display='none';speak(chunks(SBY[Q[S.ids[S.i]].s])[k]);const nb=document.createElement('button');nb.className='spk';nb.textContent='次へ';nb.onclick=()=>{nb.remove();trNext(k)};btn.parentNode.appendChild(nb);return}btn.style.display='none';trNext(k)}
+function trNext(k){const nx_=$('#tr'+(k+1));if(nx_)nx_.style.display='block';else $('#trans').style.display='block'}
+function trTap(el){const j=el.querySelector('.ckj');if(j)j.classList.toggle('on');document.querySelectorAll('#trs .ck.now').forEach(x=>x.classList.remove('now'));el.classList.add('now');if(LEVEL!=='master')speak(el.querySelector('.cke').textContent)}
+function trPlay(){const o=Q[S.ids[S.i]],s=SBY[o.s],cs=chunks(s),tok=++TRTOK;
+ if(LEVEL!=='standard'){speak(s.en);return}
+ let k=0;const step=()=>{if(tok!==TRTOK||k>=cs.length)return;document.querySelectorAll('#trs .ck').forEach((x,i)=>x.classList.toggle('now',i===k));
+  speak(cs[k],()=>{if(tok!==TRTOK)return;const w=plain(cs[k]).split(' ').length;k++;setTimeout(step,Math.max(1200,w*650)*GAPF/RATE)})};step()}
+function trAll(){const o=Q[S.ids[S.i]],s=SBY[o.s];TRTOK++;document.querySelectorAll('#trs .ck').forEach(x=>x.classList.remove('hid'));document.querySelectorAll('#trs .ckj').forEach(x=>x.classList.add('on'));
+ $('#trans').innerHTML=`<div class="ansbox" style="font-weight:600">${esc(s.ja)}</div>${pointsHTML(s.id,true)}<div class="two"><button class="btn ok" id="o1">⭕ 訳せた</button><button class="btn ng" id="x1">❌ まだ</button></div>`;
+ let d=false;const fin=ok=>{if(d)return;d=true;mark(o.id,ok);nx()};$('#o1').onclick=()=>fin(true);$('#x1').onclick=()=>fin(false)}
+function bindTr(o){TRTOK++;if(LEVEL==='standard'||LEVEL==='master')setTimeout(trPlay,400)}
+// ===== Master：書き換えを入力 =====
+function rwBody(o){return `${o.s&&SBY[o.s]?`<div class="sent en">${enHTML(SBY[o.s],o.w,true)}</div>`:''}<div class="qtext">${esc(o.q)}</div><div class="note">Master：英語で書こう（大文字・小文字やピリオド、a／the の有無は気にしなくてよい）。</div>
+ <textarea id="tin" rows="2" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="ここに英語を入力" style="margin:8px 0;font-family:Georgia,serif;font-size:18px;width:100%"></textarea>
+ <div id="tarea"><button class="btn" id="tok">答え合わせ</button><button class="btn ghost" id="tng">わからない（答えを見る）</button></div>`}
+function bindRw(o){const inp=$('#tin');let done=false;setTimeout(()=>inp.focus(),100);
+ const judge=give=>{if(done)return;done=true;const v=normT(inp.value);const na=s=>normT(s).replace(/'/g,'').replace(/^(a|an|the) /,'');const ok=!give&&v!==''&&[o.a,...o.alt].some(a=>v===normT(a)||na(inp.value)===na(a));
+  mark(o.id,ok);saveProg();speak(o.a);
+  $('#tarea').innerHTML=`<div class="fb ${ok?'ok':'ng'}"><b>${ok?'⭕ 正解！':'❌ 正解は'}</b></div><div class="ansbox en" style="font-size:19px">${esc(o.a)}</div>${o.alt.length?`<div class="note">これも正解：${o.alt.map(esc).join('／')}</div>`:''}${!ok&&v?`<div class="note">あなたの答え：${esc(inp.value)}</div>`:''}${o.ex?`<div class="ex">${o.k==='構文'&&o.ja?esc(o.ja)+'<br>':''}📘 ${esc(o.ex)}</div>`:''}<button class="btn" onclick="nx()">${S.i+1<S.ids.length?'次へ':'結果を見る'}</button>`};
+ $('#tok').onclick=()=>judge(false);$('#tng').onclick=()=>judge(true)}
+// ===== 入力（意味→英語を書く） =====
+const POSN={'名':'名詞','動':'動詞','形':'形容詞','副':'副詞','前':'前置詞','接':'接続詞'};
+const isPh=w=>/^(A|B|C|～.*|~.*|…)$/.test(w);
+function ansList(o){return o.en.split(/\s*[／]\s*|\s+\/\s+/).map(x=>x.trim()).filter(Boolean)}
+const normT=s=>s.toLowerCase().replace(/[’]/g,"'").replace(/[^a-z0-9' ]/g,' ').replace(/\s+/g,' ').trim();
+function core(a){return normT(a.split(/\s+/).filter(w=>!isPh(w)).join(' '))}
+function typeHint(o){const a=ansList(o)[0];if(TYPEH===2)return '';return a.split(/\s+/).map(w=>isPh(w)?esc(w):esc(w[0])+'_'.repeat(Math.max(1,w.replace(/[^A-Za-z']/g,'').length-1))).join(' ')}
+let TYPEH=1;
+function typeBody(o){
+ return `${o.k==='英英'?`<div class="note">この英語の説明に合う語を書こう。</div><div class="qtext en" style="font-family:Georgia,serif">${esc(o.def)}</div>`:`<div class="qtext">${esc(o.ja)}</div>`}${o.pos&&POSN[o.pos]?`<div class="note">品詞：${POSN[o.pos]}</div>`:''}<div class="note">英語で書こう${o.k==='熟語'?'（A・B・～ の部分は書かなくてよい）':''}。</div>
+ ${TYPEH===1?`<div class="hint">${typeHint(o)}</div>`:''}
+ <input type="search" id="tin" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="ここに英語を入力" style="margin:8px 0;font-family:Georgia,serif;font-size:19px">
+ <div id="tarea"><button class="btn" id="tok">答え合わせ</button><button class="btn ghost" id="tng">わからない（答えを見る）</button></div>`}
+function bindType(o){const inp=$('#tin');let done=false;setTimeout(()=>inp.focus(),100);
+ const judge=give=>{if(done)return;done=true;const v=normT(inp.value);const ok=!give&&v!==''&&ansList(o).some(a=>v===core(a)||v===normT(a));
+  mark(o.id,ok);saveProg();speak(o.en);
+  $('#tarea').innerHTML=`<div class="fb ${ok?'ok':'ng'}"><b>${ok?'⭕ 正解！':'❌ 正解は'}</b></div><div class="ansbox en" style="font-size:22px">${esc(o.en)}</div>${o.k==='英英'?`<div class="note">意味：${esc(o.ja)}</div>`:''}${!ok&&v?`<div class="note">あなたの答え：${esc(inp.value)}</div>`:''}${o.note?`<div class="ex">${esc(o.note)}</div>`:''}<button class="btn" onclick="nx()">${S.i+1<S.ids.length?'次へ':'結果を見る'}</button>`};
+ $('#tok').onclick=()=>judge(false);$('#tng').onclick=()=>judge(true);inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();judge(false)}}}
+// ===== 暗記のヒント =====
+function words(s){return plain(s.en).split(' ')}
+function memHint(s){
+ const m=S.mem;
+ if(m===3)return `<div class="note">ヒントなし。英文を声に出して言おう（書けたらもっと良い）。</div>`;
+ if(m===4){return `<div class="note">タップして英文を組み立てよう。</div><div class="built" id="built"></div><div class="tiles" id="tiles"></div><button class="chip" onclick="bindTiles(SBY['${s.id}'])">やり直す</button>`}
+ const h=words(s).map(w=>{const m2=w.match(/^([^A-Za-z0-9]*)([A-Za-z0-9'’\-.,]+?)([.,;:?!"]*)$/);if(!m2)return esc(w);const [_,pre,core,post]=m2;
+  if(/^(a|an|the)$/i.test(core))return esc(pre)+`<span class="ac">${S.mem===1?core[0]:'◯'}</span>`+esc(post);
+  if(S.mem===1)return esc(pre)+esc(core[0])+'_'.repeat(Math.max(1,core.length-1))+esc(post);
+  return esc(pre)+'_'.repeat(Math.max(2,core.length))+esc(post)}).join(' ');
+ return `<div class="note">${m===1?'頭文字ヒント':'語数ヒント'}（オレンジの◯は冠詞）</div><div class="hint">${h}</div>`;
+}
+function tileChunks(s){let c=s.en.split(' / ').map(x=>x.trim());if(c.length>=4)return c;const w=words(s);const out=[];const k=w.length<=6?2:3;for(let i=0;i<w.length;i+=k)out.push(w.slice(i,i+k).join(' '));return out}
+function bindTiles(s){const c=tileChunks(s);const order=shuffle(c.map((x,i)=>i));let built=[];const T=$('#tiles'),B=$('#built');if(!T)return;
+ const r=()=>{B.innerHTML=built.map(i=>esc(c[i])).join(' ');T.innerHTML=order.map(i=>`<button class="tile ${built.includes(i)?'used':''}" data-i="${i}">${esc(c[i])}</button>`).join('');
+  T.querySelectorAll('.tile').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(built.includes(i))return;built.push(i);r();if(built.length===c.length){const ok=built.every((x,k)=>c[x]===c[k]);B.innerHTML+=ok?' <b style="color:#2e7d32">⭕</b>':' <b style="color:#c62828">❌ 順番がちがう</b>'}})};r()}
+// ===== 暗記（B：まとまり並べかえ／S：語の並べかえ／A：頭文字ヒント／M：ヒントなし入力） =====
+function bPieces(s){let c=chunks(s);if(c.length>=3)return c;const out=[];c.forEach(x=>{const w=x.split(' ');if(w.length>=5){const h=Math.ceil(w.length/2);out.push(w.slice(0,h).join(' '),w.slice(h).join(' '))}else out.push(x)});return out}
+function tileGame(el,pieces,onDone,label){let order=shuffle(pieces.map((x,i)=>i)),built=[];
+ const r=()=>{el.innerHTML=`${label?`<div class="note">${label}</div>`:''}<div class="built en">${built.map(i=>artHTML(pieces[i])).join(' ')||'<span class="note">ここに並びます</span>'}</div><div class="tiles">${order.map(i=>`<button class="tile ${built.includes(i)?'used':''}" data-i="${i}">${artHTML(pieces[i])}</button>`).join('')}</div>${built.length?'<button class="chip" data-u="1">1つもどす</button>':''}`;
+  el.querySelectorAll('.tile').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(built.includes(i))return;built.push(i);
+   if(built.length===pieces.length){const ok=built.every((x,k)=>pieces[x]===pieces[k]);if(ok){r();onDone(true)}else{r();el.insertAdjacentHTML('beforeend',`<div class="fb ng"><b>❌ 順番がちがう</b></div><button class="btn sub" data-re="1">もう一度</button>`);el.querySelector('[data-re]').onclick=()=>{built=[];onDone(false,true);r()}}}else r()});
+  const u=el.querySelector('[data-u]');if(u)u.onclick=()=>{built.pop();r()}};r()}
+function memBody(o){const s=SBY[o.s],L=LEVEL,cj=trCJ(s);let h=`<div class="ja sent">${esc(s.ja)}</div>`;
+ if(L==='basic'){if(cj&&bPieces(s).length===cj.length)h+=`<div class="note">まとまりの順番：${cj.map(esc).join(' ／ ')}</div>`;h+=`<div class="note">英文のまとまりを、正しい順に押そう。</div><div id="mg"></div>`}
+ else if(L==='standard')h+=`<div id="mg"></div>`;
+ else if(L==='advanced'){S.mem=1;h+=memHint(s)+`<div id="mres"><button class="btn sub" id="mrv">言えたら（書けたら）答えを見る</button></div>`}
+ else h+=`<div class="note">ヒントなし。英文を入力しよう（大文字・小文字やピリオドは気にしなくてよい。冠詞は採点する）。</div><textarea id="tin" rows="3" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="ここに英文を入力" style="width:100%;font-family:Georgia,serif;font-size:17px;margin:8px 0"></textarea><div id="mres"><button class="btn" id="mok">答え合わせ</button><button class="btn ghost" id="mgv">わからない（答えを見る）</button></div>`;
+ return h}
+function memDone(o,ok,el){const s=SBY[o.s];mark(o.id,ok);saveProg();speak(s.en);
+ (el||$('#mres')||$('#mg')).insertAdjacentHTML('beforeend',`<div class="fb ${ok?'ok':'ng'}"><b>${ok?'⭕ できた！':'❌ もう一度練習しよう'}</b></div><div class="sent en">${enHTML(s,null,true)}</div><button class="btn" onclick="nx()">${S.i+1<S.ids.length?'次へ':'結果を見る'}</button>`)}
+function bindMem(o){const s=SBY[o.s],L=LEVEL;let miss=false;
+ if(L==='basic'){tileGame($('#mg'),bPieces(s),(ok,retry)=>{if(retry){miss=true;return}if(ok)memDone(o,!miss,$('#mg').parentNode)})}
+ else if(L==='standard'){const cs=chunks(s),cj=trCJ(s);let k=0;const wrap=$('#mg');
+  const next=()=>{if(k>=cs.length){wrap.innerHTML=`<div class="built en">${artHTML(cs.join(' '))}</div>`;memDone(o,!miss,wrap);return}
+   const done=cs.slice(0,k).join(' ');wrap.innerHTML=`${done?`<div class="note">ここまで：<span class="en">${artHTML(done)}</span></div>`:''}<div id="mgk"></div>`;
+   tileGame($('#mgk'),cs[k].split(' '),(ok,retry)=>{if(retry){miss=true;return}if(ok){k++;setTimeout(next,350)}},`まとまり ${k+1}／${cs.length}${cj?'：<b>'+esc(cj[k])+'</b>':''}　語を正しい順に押そう`)};next()}
+ else if(L==='advanced'){$('#mrv').onclick=()=>{$('#mres').innerHTML=`<div class="sent en">${enHTML(s,null,true)}</div><div class="two"><button class="btn ok" id="o1">⭕ できた</button><button class="btn ng" id="x1">❌ まだ</button></div>`;speak(s.en);
+   let d=false;const fin=ok=>{if(d)return;d=true;mark(o.id,ok);nx()};$('#o1').onclick=()=>fin(true);$('#x1').onclick=()=>fin(false)}}
+ else{const inp=$('#tin');setTimeout(()=>inp.focus(),100);let d=false;
+  const judge=give=>{if(d)return;d=true;const tw=words(s),nw=w=>w.toLowerCase().replace(/[’]/g,"'").replace(/[^a-z0-9']/g,'');
+   const iw=give?[]:inp.value.trim().split(/\s+/).filter(Boolean),A=tw.map(nw),B=iw.map(nw);
+   const n=A.length,m=B.length,dp=Array.from({length:n+1},()=>new Array(m+1).fill(0));
+   for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)dp[i][j]=A[i]===B[j]?dp[i+1][j+1]+1:Math.max(dp[i+1][j],dp[i][j+1]);
+   const hit=new Array(n).fill(false);for(let i=0,j=0;i<n&&j<m;){if(A[i]===B[j]){hit[i]=true;i++;j++}else if(dp[i+1][j]>=dp[i][j+1])i++;else j++}
+   const ok=!give&&hit.every(x=>x)&&m===n;
+   const diff=tw.map((w,i)=>`<span class="${hit[i]?'dw-ok':'dw-ng'}${/^(a|an|the)$/i.test(A[i])?' dw-art':''}">${esc(w)}</span>`).join(' ');
+   mark(o.id,ok);saveProg();speak(s.en);
+   $('#mres').innerHTML=`<div class="fb ${ok?'ok':'ng'}"><b>${ok?'⭕ 完ぺき！':give?'答え':'❌ 赤いところがちがう・足りない'}</b></div><div class="sent en dwrap">${diff}</div>${!ok&&!give?`<div class="note">あなたの答え：${esc(inp.value)}</div>${m>n?'<div class="note">（よけいな語があります）</div>':''}`:''}<button class="btn" onclick="nx()">${S.i+1<S.ids.length?'次へ':'結果を見る'}</button>`};
+  $('#mok').onclick=()=>judge(false);$('#mgv').onclick=()=>judge(true)}}
+// ===== 英文の内容一致・英問英答・部分英作 =====
+function evHTML(o){return o.es&&SBY[o.es]?`<div class="note">根拠：${sLabel(o.es)}</div><div class="sent en">${enHTML(SBY[o.es],o.ew,true)}</div>`:''}
+function nxBtn(){return `<button class="btn" onclick="nx()">${S.i+1<S.ids.length?'次へ':'結果を見る'}</button>`}
+function tfBody(o){return `<div class="note">次の英文は、本文の内容に合っている？</div><div class="sent en big">${esc(o.q)}</div><div id="tfa" class="two"><button class="btn ok" id="tT">⭕ 合っている</button><button class="btn ng" id="tF">❌ 合っていない</button></div>`}
+function bindTF(o){let d=false;const j=ans=>{if(d)return;d=true;const ok=ans===o.tf;mark(o.id,ok);saveProg();$('#tfa').outerHTML=`<div class="fb ${ok?'ok':'ng'}"><b>${ok?'⭕ 正解！':'❌ 不正解'}　答え：${o.tf?'合っている':'合っていない'}</b></div><div class="ex">📘 ${esc(o.ex)}</div>${evHTML(o)}${nxBtn()}`};$('#tT').onclick=()=>j(true);$('#tF').onclick=()=>j(false)}
+function eqBody(o){return `<div class="qtext en" style="font-family:Georgia,serif">${esc(o.q)}</div>${LEVEL==='master'?`<div class="note">英語で答えを入力しよう（文で答えなくても、大事な語が入っていれば正解）。</div><textarea id="tin" rows="2" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" style="width:100%;font-family:Georgia,serif;font-size:17px;margin:8px 0" placeholder="ここに英語を入力"></textarea><div id="ea"><button class="btn" id="eok">答え合わせ</button><button class="btn ghost" id="egv">わからない（答えを見る）</button></div>`:`<div class="note">英語で答えを言ってから、答えを見よう。</div><div id="ea"><button class="btn sub" id="egv">答えを見る</button></div>`}`}
+function bindEQ(o){let d=false;const show=(res)=>{$('#ea').innerHTML=`${res===undefined?'':`<div class="fb ${res?'ok':'ng'}"><b>${res?'⭕ 正解！':'❌ 大事な語が足りない'}</b></div>`}<div class="ansbox en" style="font-size:18px">${esc(o.a)}</div>${o.alt.length?`<div class="note">ほかの答え方：${o.alt.map(esc).join('／')}</div>`:''}${o.ex?`<div class="ex">📘 ${esc(o.ex)}</div>`:''}${evHTML(o)}`+(res===undefined?`<div class="two"><button class="btn ok" id="o1">⭕ 言えた</button><button class="btn ng" id="x1">❌ まだ</button></div>`:nxBtn());speak(o.a);
+  if(res===undefined){let f=false;const fin=ok=>{if(f)return;f=true;mark(o.id,ok);nx()};$('#o1').onclick=()=>fin(true);$('#x1').onclick=()=>fin(false)}};
+ if(LEVEL==='master'){const inp=$('#tin');setTimeout(()=>inp.focus(),100);$('#eok').onclick=()=>{if(d)return;d=true;const v=' '+normT(inp.value)+' ';const ok=(o.kw.length&&o.kw.every(k=>v.includes(' '+normT(k)+' ')))||[o.a,...o.alt].some(a=>normT(a)===normT(inp.value));mark(o.id,ok);saveProg();show(ok)};$('#egv').onclick=()=>{if(d)return;d=true;mark(o.id,false);saveProg();show(false)}}
+ else $('#egv').onclick=()=>show(undefined)}
+function ecBody(o){const s=SBY[o.s],cs=chunks(s);const ctx=cs.map((c,k)=>k===o.ck?'<span class="blank open" style="background:#fff1c9;color:#123f6b">（　　　　）</span>':artHTML(c.replace(/^["“]|["”]$/g,''))).join(' ');
+ let h=`<div class="note">日本語に合うように、（　）に入る英語を書こう。</div><div class="sent en">${ctx}</div><div class="qtext">${esc(o.q)}</div>`;
+ if(LEVEL==='basic')h+=`<div id="mg"></div>`;
+ else{if(LEVEL==='standard')h+=`<div class="hint">${o.a.split(' ').map(w=>/^(a|an|the)$/i.test(w)?`<span class="ac">${w[0]}</span>`:esc(w[0])+'_'.repeat(Math.max(1,w.replace(/[^A-Za-z']/g,'').length-1))).join(' ')}</div>`;
+  h+=`<textarea id="tin" rows="2" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" style="width:100%;font-family:Georgia,serif;font-size:17px;margin:8px 0" placeholder="ここに英語を入力"></textarea><div id="mres"><button class="btn" id="mok">答え合わせ</button><button class="btn ghost" id="mgv">わからない（答えを見る）</button></div>`}
+ return h}
+function bindEC(o){const s=SBY[o.s];
+ const fin=(ok,give)=>{mark(o.id,ok);saveProg();speak(o.a);($('#mres')||$('#mg')).insertAdjacentHTML('afterend',`<div class="fb ${ok?'ok':'ng'}"><b>${ok?'⭕ 正解！':give?'答え':'❌ 正解は'}</b></div><div class="ansbox en" style="font-size:19px">${artHTML(o.a)}</div><div class="sent en">${enHTML(s,null,true)}</div>${nxBtn()}`)};
+ if(LEVEL==='basic'){let miss=false;tileGame($('#mg'),o.a.split(' '),(ok,retry)=>{if(retry){miss=true;return}if(ok)fin(!miss)})}
+ else{const inp=$('#tin');setTimeout(()=>inp.focus(),100);let d=false;const nw=x=>normT(x).replace(/'/g,'');
+  $('#mok').onclick=()=>{if(d)return;d=true;const ok=nw(inp.value)===nw(o.a);$('#mres').innerHTML=!ok&&inp.value?`<div class="note">あなたの答え：${esc(inp.value)}</div>`:'';fin(ok)};
+  $('#mgv').onclick=()=>{if(d)return;d=true;$('#mres').innerHTML='';fin(false,true)}}}
+// ===== 説明 =====
+let rec=null,chunksA=[],audioURL=null;
+function explainBody(o){
+ return `${o.s?`<div class="sent en">${enHTML(SBY[o.s],null,true)}</div>`:''}<div class="qtext">${esc(o.q)}</div><div class="note">ヒント：${esc(o.hint)}</div>
+ <div class="rec"><button id="rb">🎙 録音する</button><button class="pl" id="pb" disabled>▶ 聞き返す</button></div><p class="note" id="rs">録音できないときは、声に出して言うだけでOK。</p>
+ <div id="xa"><button class="btn sub" id="xm">模範の説明を見る</button></div>`;
+}
+function bindExplain(o){
+ const rb=$('#rb'),pb=$('#pb');
+ rb.onclick=async()=>{
+  if(rec&&rec.state==='recording'){rec.stop();return}
+  try{const st=await navigator.mediaDevices.getUserMedia({audio:true});rec=new MediaRecorder(st);chunksA=[];rec.ondataavailable=e=>chunksA.push(e.data);
+   rec.onstop=()=>{st.getTracks().forEach(t=>t.stop());if(audioURL)URL.revokeObjectURL(audioURL);audioURL=URL.createObjectURL(new Blob(chunksA,{type:rec.mimeType||'audio/mp4'}));pb.disabled=false;rb.textContent='🎙 録音しなおす';$('#rs').textContent='録音できました。聞き返して、模範とくらべよう。'};
+   rec.start();rb.textContent='■ 止める';$('#rs').textContent='録音中…';
+  }catch(e){$('#rs').textContent='このブラウザでは録音できません。声に出して言うだけでOK。'}
+ };
+ pb.onclick=()=>{if(audioURL)new Audio(audioURL).play()};
+ $('#xm').onclick=()=>{$('#xa').innerHTML=`<div class="ex">📘 ${esc(o.model)}</div><h3>チェック：自分の説明に入っていた？</h3><div class="kw">${o.kw.map((k,i)=>`<label><input type="checkbox" class="kwc"> ${esc(k)}</label>`).join('')}</div><button class="btn" id="xf">チェックした → 次へ</button>`;
+  $('#xf').onclick=()=>{const all=[...document.querySelectorAll('.kwc')].every(c=>c.checked);mark(o.id,all);nx()}};
+}
+function openExplain(){const l=pick(['説明']);run(l.sort((a,b)=>(a.p||99)-(b.p||99)),'card','自分の言葉で説明')}
+// ===== 音読 =====
+let RP=null;
+function openRead(){closeM();go('play');let h=`<div class="card"><h2>6. 音読</h2><p class="note">🔊で聞く → まねして声に出す → 「読んだ」を押す。1文5回が目標。スラッシュ（/）で区切って読もう。</p><div class="row">${PNUMS.filter(n=>PARTS.includes(n)).map(n=>`<button class="chip" onclick="readPart(${n})">Part ${n}</button>`).join('')}</div>${playCtl('all')}</div>`;$('#play').innerHTML=h+'<div id="rp"></div>'}
+let RMODE=lsGet('rmode','normal'),RJA=lsGet('rja','tap');
+const RMN={normal:'🔊 ふつう（押すと読む）',rl:'👀 Read & Look up',jae:'🇯🇵→🇬🇧 和訳を見て英語'};
+const RMD={normal:'センスグループを押すと、その部分だけ読み上げます。',rl:'押す → 聞く → 英文がかくれる → 何も見ずに言う。もう一度押すと英文が出て、もう一度読み上げます。',jae:'和訳だけを見て英語を言う → 押して英文と音声で確かめる。（⑧暗記の準備）'};
+function chunks(s){return s.en.split(' / ')}
+function setRM(v){RMODE=v;lsSet('rmode',v);readPart(RP)}
+function setRJ(v){RJA=v;lsSet('rja',v);readPart(RP)}
+function setRate(v){RATE=v;lsSet('rate',v);readPart(RP)}
+function ckHTML(s){const cs=chunks(s),cj=s.cj&&s.cj.length===cs.length?s.cj:null;
+ return cs.map((c,k)=>{const jaShow=RMODE==='jae'||(RMODE==='normal'&&RJA==='all');const enHide=RMODE==='jae';
+  return `<span class="ck${enHide?' hid':''}" data-s="${s.id}" data-k="${k}" onclick="ckTap(this)"><span class="cke en">${artHTML(c)}</span>${cj?`<span class="ckj${jaShow?' on':''}">${esc(cj[k])}</span>`:''}</span>`}).join('<span class="sl">/</span>')}
+function ckTap(el){const s=SBY[el.dataset.s],c=chunks(s)[+el.dataset.k];
+ if(RMODE==='normal'){speak(c);if(RJA==='tap'){const j=el.querySelector('.ckj');if(j)j.classList.toggle('on')}}
+ else if(RMODE==='rl'){if(el.classList.contains('hid')){el.classList.remove('hid');speak(c)}else{speak(c,()=>el.classList.add('hid'))}}
+ else{el.classList.remove('hid');speak(c)}
+ document.querySelectorAll('.ck.now').forEach(x=>x.classList.remove('now'));el.classList.add('now')}
+function readPart(n){RP=n;const ss=SENT.filter(s=>s.p===n);const hasCJ=ss.some(s=>s.cj);
+ $('#rp').innerHTML=`<div class="card"><h2>Part ${n}</h2>${playCtl(n)}
+ <div class="rset"><div class="note">練習のしかた</div><div class="row">${Object.keys(RMN).map(k=>`<button class="chip ${RMODE===k?'on':''}" onclick="setRM('${k}')">${RMN[k]}</button>`).join('')}</div><p class="note">${RMD[RMODE]}</p>
+ ${RMODE==='normal'&&hasCJ?`<div class="note">和訳の出し方</div><div class="row">${[['none','出さない'],['tap','押したところだけ'],['all','全部出す']].map(r=>`<button class="chip ${RJA===r[0]?'on':''}" onclick="setRJ('${r[0]}')">${r[1]}</button>`).join('')}</div>`:''}
+ <div class="note">読み上げの速さ</div><div class="row">${[[0.7,'ゆっくり'],[0.85,'ふつう'],[1,'速い']].map(r=>`<button class="chip ${RATE===r[0]?'on':''}" onclick="setRate(${r[0]})">${r[1]}</button>`).join('')}</div></div>
+ <div class="slist">${ss.map(s=>`<div class="it" data-sid="${s.id}"><span class="num">${s.no}</span>${s.sp?`<span class="spkr">${esc(s.sp)}</span>`:''}<div class="cks">${ckHTML(s)}</div>${!s.cj?`<div class="ja rj" style="display:${RMODE==='jae'||RJA==='all'?'block':'none'};font-size:14px;color:#556">${esc(s.ja)}</div>`:''}<div><button class="spk" onclick="speak(SBY['${s.id}'].en)">🔊 1文を通して</button>${!s.cj?`<button class="spk" onclick="this.parentNode.previousElementSibling.style.display='block'">和訳</button>`:''}<button class="spk" onclick="readOne('${s.id}')">✔ 読んだ</button><span class="cnt" id="c${s.id}">${READ[s.id]||0}回</span></div></div>`).join('')}</div>
+ <button class="btn sub" onclick="document.querySelectorAll('.ck.hid').forEach(x=>x.classList.remove('hid'));document.querySelectorAll('.ckj').forEach(x=>x.classList.add('on'));document.querySelectorAll('.rj').forEach(x=>x.style.display='block')">英文と和訳を全部見る</button></div>`;
+ $('#rp').scrollIntoView()}
+function readOne(id){READ[id]=(READ[id]||0)+1;lsSet('read',READ);const dk=dayKey(Date.now());RLOG[dk]=(RLOG[dk]||0)+1;lsSet('rlog',RLOG);$('#c'+id).textContent=READ[id]+'回'+(READ[id]>=5?' 🎉':'')}
+// 連続再生：q=Part番号 または 'all'（範囲の全部）。gap=まねする間をあける
+let PLAY=null;
+function playCtl(q){return `<div class="two"><button class="btn" onclick="playSeq('${q}',0)">▶ ${q==='all'?'範囲を全部':'Part '+q+' を'}通して聞く</button><button class="btn org" onclick="playSeq('${q}',1)">🗣 まね読み（間あり）</button></div><button class="btn ghost" onclick="stopPlay()">■ 止める</button>`}
+function seqList(q){return SENT.filter(s=>q==='all'?PARTS.includes(s.p):s.p===+q)}
+function hlSent(id){document.querySelectorAll('[data-sid]').forEach(x=>x.style.background=x.dataset.sid===id?'#fff7d6':'');const el=document.querySelector(`.tab.show [data-sid="${id}"]`);if(el)el.scrollIntoView({block:'center',behavior:'smooth'});const b=$('#pbar');if(b&&PLAY)b.innerHTML=`🔊 ${sLabel(id)}　<button onclick="stopPlay()">■ 止める</button>`}
+function stopPlay(){PLAY=null;stopSpeak();const b=$('#pbar');if(b)b.style.display='none';document.querySelectorAll('[data-sid]').forEach(x=>x.style.background='')}
+function playSeq(q,gap){const l=seqList(q);if(!l.length){alert('範囲をえらんでください');return}if(!('speechSynthesis' in window)){alert('このブラウザは読み上げに対応していません');return}
+ stopSpeak();PLAY={l,gap,i:0};const b=$('#pbar');b.style.display='block';
+ if(!gap){ // 全部をまとめて予約（iPhoneでも途中で止まりにくい）
+  l.forEach(s=>{const u=new SpeechSynthesisUtterance(plain(s.en));u.lang='en-US';if(enVoice)u.voice=enVoice;u.rate=RATE;u.onstart=()=>{if(PLAY)hlSent(s.id)};speechSynthesis.speak(u)});
+  const last=new SpeechSynthesisUtterance(' ');last.onend=()=>{if(PLAY)stopPlay()};speechSynthesis.speak(last);return}
+ const step=()=>{if(!PLAY)return;if(PLAY.i>=l.length){stopPlay();return}const s=l[PLAY.i];hlSent(s.id);
+  speak(s.en,()=>{if(!PLAY)return;PLAY.i++;const wait=Math.max(2500,plain(s.en).split(' ').length*450/RATE);setTimeout(step,wait)})};step()}
+// ===== 本文 =====
+function renderText(){
+ let h=`<div class="card"><h2>📖 本文とポイント</h2><p class="note">文をタップすると、単語・文法・指示語・説明のポイントが見られます。オレンジの◯は冠詞。</p>${playCtl('all')}<div class="row">${PNUMS.map(n=>`<button class="chip" onclick="document.getElementById('pp${n}').scrollIntoView()">P${n}</button>`).join('')}</div></div>`;
+ PNUMS.forEach(n=>{h+=`<div class="card" id="pp${n}"><h2>Part ${n}　<button class="spk" onclick="playSeq('${n}',0)">▶ 通して聞く</button></h2><div class="slist">${SENT.filter(s=>s.p===n).map(s=>`<div class="it" data-sid="${s.id}" onclick="sentDetail('${s.id}')"><span class="num">${s.no}</span>${s.sp?`<span class="spkr">${esc(s.sp)}</span>`:''}<span class="en">${enHTML(s,null,true)}</span></div>`).join('')}</div></div>`})
+ $('#text').innerHTML=h;
+}
+function pointsHTML(id,short){
+ const s=SBY[id],low=' '+plain(s.en).toLowerCase().replace(/[^a-z0-9' -]/g,' ')+' ';
+ const key=o=>{const ws=o.en.toLowerCase().replace(/[^a-z' -]/g,' ').split(/\s+/).filter(w=>w.length>2&&!['the','and','such'].includes(w));ws.sort((a,b)=>b.length-a.length);return ws[0]||'@@'};
+ const vs=Object.values(Q).filter(o=>(o.k==='単語'||o.k==='熟語')&&(o.p===s.p||!o.p)&&low.includes(o.k==='単語'?' '+o.en.toLowerCase().split(' ')[0]:key(o)));
+ const gs=Object.values(Q).filter(o=>(o.k==='文法'||o.k==='構文')&&o.s===id);
+ let h='<ul class="pt">';
+ if(vs.length)h+=`<li><b>単語・熟語</b>：${vs.map(v=>esc(v.en)+'＝'+esc(v.ja)).join('　／　')}</li>`;
+ gs.forEach(g=>h+=`<li><b>${esc(g.w)}</b>：${esc(g.a)}${g.k==='構文'&&g.ja?'（'+esc(g.ja)+'）':''}</li>`);
+ h+='</ul>';return (vs.length||gs.length)?`<div class="ex">${h}</div>`:'';
+}
+function sentDetail(id){const s=SBY[id];const xs=Object.values(Q).filter(o=>o.k==='説明'&&o.s===id);
+ openM(`<h2>Part ${s.p} ${s.no}</h2><div class="sent en">${enHTML(s,null,true)}</div><button class="spk" onclick="speak(SBY['${id}'].en)">🔊 聞く</button><button class="spk" onclick="document.getElementById('dj').style.display='block'">🙈 和訳を見る</button><div id="dj" class="ja" style="display:none;margin:6px 0">${esc(s.ja)}</div>${pointsHTML(id)}${xs.map(x=>`<div class="note">💬 ${esc(x.q)}</div>`).join('')}<button class="btn" onclick="closeM();sentQuiz('${id}')">この文の問題を全部やる</button><button class="btn ghost" onclick="closeM()">とじる</button>`)}
+function sentQuiz(id){const l=Object.values(Q).filter(o=>o.s===id&&o.k!=='暗記');l.push(Q['m'+id]);MEM=1;run(l,'four','この文：'+sLabel(id))}
+// ===== まとめ =====
+function sIdx(id){return SENT.findIndex(x=>x.id===id)}
+function openSummary(){
+ const l=Object.values(Q).filter(o=>o.k==='内容'&&o.sum&&inRange(o)).sort((a,b)=>(a.p-b.p)||(sIdx(a.es)-sIdx(b.es)));
+ if(!l.length){openM('<p>あらすじのデータがありません。</p><button class="btn ghost" onclick="closeM()">閉じる</button>');return}
+ const ps=[...new Set(l.map(o=>o.p))];
+ const body=ps.map(p=>`<h3>Part ${p}</h3><p class="sumP">${l.filter(o=>o.p===p).map(o=>esc(o.sum).replace(/【(.*?)】/g,'<span class="blank" onclick="this.classList.add(\'open\')">$1</span>')).join('')}</p>`).join('');
+ openM(`<h2>📖 あらすじで確認</h2><p class="note">内容理解の問題の答えをつなげると、本文のあらすじになります。かくれた部分を自分で言ってから、押して確かめよう。</p>${body}<button class="btn sub" onclick="document.querySelectorAll('.blank').forEach(x=>x.classList.add('open'))">全部の答えを見る</button><button class="btn ghost" onclick="closeM()">閉じる</button>`)}
+function openMatome(){openM(`<h2>📚 文法まとめ</h2>${D.MATOME.map(m=>`<div class="card"><h2>${esc(m[0])}</h2><div class="pt">${m[1]}</div></div>`).join('')}<button class="btn ghost" onclick="closeM()">とじる</button>`)}
+// ===== 苦手 =====
+function renderRank(){const ids=Object.keys(REC).filter(id=>Q[id]&&REC[id].x>0).sort((a,b)=>REC[b].x-REC[a].x);
+ $('#rank').innerHTML=`<div class="card"><h2>🏆 苦手ランキング</h2><p class="note">まちがえた回数が多い順（このスマホに記録）。</p>${ids.length?`<button class="btn org" onclick="run(${JSON.stringify(ids.slice(0,40))}.map(i=>Q[i]),'four','苦手な問題')">苦手な問題だけ練習（上位40）</button>`:''}${ids.length?ids.map((id,i)=>`<div class="mist"><span class="c">×${REC[id].x}</span>${i+1}. [${Q[id].k}] ${qLine(Q[id])}</div>`).join(''):'<p class="note">まだ記録がありません。</p>'}<button class="btn ghost" onclick="if(confirm('記録をすべて消しますか？')){REC={};READ={};saveRec();lsSet('read',READ);renderRank()}">記録をリセット</button></div>`}
+// ===== 検索 =====
+function renderSearch(){$('#search').innerHTML=`<div class="card"><h2>🔍 検索</h2><input type="search" id="sq" placeholder="英語でも日本語でも（例：that、仮定法）"><p class="note" style="margin-top:6px">本文・和訳・単語・熟語・問題・解説から探します。タップでその問題を練習できます。</p></div><div id="sr"></div>`;
+ $('#sq').oninput=e=>doSearch(e.target.value.trim())}
+function doSearch(w){if(!w){$('#sr').innerHTML='';return}const lw=w.toLowerCase();
+ const ss=SENT.filter(s=>s.en.toLowerCase().includes(lw)||s.ja.includes(w));
+ const qs=Object.values(Q).filter(o=>!['和訳','暗記'].includes(o.k)&&[o.en,o.ja,o.q,o.a,o.ex,o.w,o.note,o.model,o.cat].filter(Boolean).join(' ').toLowerCase().includes(lw));
+ let h='';if(ss.length)h+=`<div class="card"><h2>本文（${ss.length}）</h2>${ss.map(s=>`<div class="mist" onclick="sentDetail('${s.id}')">${sLabel(s.id)}　<span class="en" style="font-size:15px">${esc(plain(s.en))}</span></div>`).join('')}</div>`;
+ if(qs.length)h+=`<div class="card"><h2>問題（${qs.length}）</h2>${qs.slice(0,80).map(o=>{const r=REC[o.id];return `<div class="mist" onclick="history('${o.id}')">${r&&r.x?`<span class="c">×${r.x}</span>`:''}[${o.k}] ${qLine(o)}</div>`}).join('')}</div>`;
+ $('#sr').innerHTML=h||'<div class="card"><p class="note">見つかりませんでした。</p></div>'}
+function history(id){const o=Q[id],r=REC[id];const hs=r&&r.h?r.h.slice().reverse().map(x=>`${new Date(x[0]).toLocaleString('ja-JP',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})} ${x[1]?'⭕':'❌'}`).join('<br>'):'まだ出題されていません';
+ openM(`<h2>学習のあと</h2><div class="mist">[${o.k}] ${qLine(o)}</div><p class="note">出題 ${r?r.n:0}回／まちがい ${r?r.x:0}回</p><div class="note">${hs}</div><button class="btn" onclick="closeM();run([Q['${id}']],'four','この問題')">この問題を練習する</button><button class="btn ghost" onclick="closeM()">とじる</button>`)}
+// ===== 印刷 =====
+function openPrint(){openM(`<h2>🖨 プリントを作る</h2><p class="note">ホームでえらんだ Part の範囲で作ります（解答ページつき）。</p>
+ ${[['tr','和訳プリント（英文 → 和訳を書く）'],['mem','暗記プリント（和訳 → 英文を書く・頭文字ヒント）'],['mem0','暗記プリント（ヒントなし）'],['voc','単語テスト（英語 → 意味）'],['idi','熟語テスト（意味 → 英語）'],['ref','指示語・構文テスト']].map(x=>`<button class="btn ${x[0]==='tr'?'':'sub'}" onclick="mkPrint('${x[0]}')">${x[1]}</button>`).join('')}
+ <p class="note" style="margin-top:8px">iPhone は印刷画面を2本指で広げると PDF で保存できます。</p><button class="btn ghost" onclick="closeM()">とじる</button>`)}
+function mkPrint(t){closeM();const ss=SENT.filter(s=>PARTS.includes(s.p));if(!ss.length){alert('範囲をえらんでください');return}
+ const H=x=>`<h1>${esc(D.META.lesson)} ${x}<span>名前（　　　　　　　　）</span></h1>`;let q='',a='';
+ if(t==='tr'){q=ss.map((s,i)=>`<div class="pq">(${i+1}) <span class="e">${esc(plain(s.en))}</span><div class="l"></div><div class="l2"></div></div>`).join('');a=ss.map((s,i)=>`<div class="pa">(${i+1}) ${esc(s.ja)}</div>`).join('')}
+ if(t==='mem'||t==='mem0'){q=ss.map((s,i)=>{let hint='';if(t==='mem')hint='<br><span class="e">'+words(s).map(w=>{const c=w.replace(/[^A-Za-z0-9]/g,'');if(!c)return w;if(/^(a|an|the)$/i.test(c))return '(　)';return w[0]+'_'.repeat(Math.max(1,c.length-1))+(w.match(/[.,;:?!"]+$/)||[''])[0]}).join(' ')+'</span>';return `<div class="pq">(${i+1}) ${esc(s.ja)}${hint}<div class="l"></div><div class="l2"></div></div>`}).join('');a=ss.map((s,i)=>`<div class="pa">(${i+1}) <span class="e">${esc(plain(s.en))}</span></div>`).join('')}
+ if(t==='voc'){const l=shuffle(Object.values(Q).filter(o=>o.k==='単語'&&(!o.p||PARTS.includes(o.p))));q=l.map((o,i)=>`<div class="pq">(${i+1}) <span class="e">${esc(o.en)}</span>（　　　　　　　　　　）</div>`).join('');a=l.map((o,i)=>`<div class="pa">(${i+1}) ${esc(o.en)}＝${esc(o.ja)}</div>`).join('')}
+ if(t==='idi'){const l=shuffle(Object.values(Q).filter(o=>o.k==='熟語'&&PARTS.includes(o.p)));q=l.map((o,i)=>`<div class="pq">(${i+1}) ${esc(o.ja)}<div class="l"></div></div>`).join('');a=l.map((o,i)=>`<div class="pa">(${i+1}) <span class="e">${esc(o.en)}</span></div>`).join('')}
+ if(t==='ref'){const l=Object.values(Q).filter(o=>o.k==='構文'&&PARTS.includes(o.p));q=l.map((o,i)=>`<div class="pq">(${i+1}) <span class="e">${esc(plain(SBY[o.s].en))}</span><br>${esc(o.q)}<div class="l"></div></div>`).join('');a=l.map((o,i)=>`<div class="pa">(${i+1}) ${esc(o.a)}（${esc(o.ja)}）</div>`).join('')}
+ const nm={tr:'和訳プリント',mem:'暗記プリント',mem0:'暗記プリント',voc:'単語テスト',idi:'熟語テスト',ref:'指示語・構文テスト'}[t];
+ $('#printArea').innerHTML=`<div class="pp">${H(nm)}${q}</div><div class="pp">${H(nm+'　解答')}${a}</div>`;setTimeout(()=>window.print(),200)}
+
+// ===== 先生への報告 =====
+function reportText(){
+ const now=Date.now(),today=dayKey(now),name=lsGet('name','');
+ let tn=0,to=0;const kindToday={};
+ Object.entries(REC).forEach(([id,r])=>{(r.h||[]).forEach(x=>{if(dayKey(x[0])===today&&Q[id]){tn++;if(x[1])to++;const k=Q[id].k;kindToday[k]=(kindToday[k]||0)+1}})});
+ const all=(kinds)=>{const ids=Object.values(Q).filter(o=>kinds.includes(o.k)).map(o=>o.id);return [ids.filter(id=>REC[id]&&REC[id].last==='o').length,ids.length]};
+ const lines=[];
+ lines.push(`【${D.META.lesson} 学習報告】${name?name+'　':''}${new Date(now).toLocaleString('ja-JP',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}`);
+ lines.push(`■今日：${tn}問（⭕${to}／❌${tn-to}${tn?'、正答率'+Math.round(to/tn*100)+'%':''}）、音読${RLOG[today]||0}回`);
+ if(Object.keys(kindToday).length)lines.push('　内訳：'+Object.entries(kindToday).map(([k,v])=>k+v).join('・'));
+ lines.push('■段階ごと（⭕になった数／全部）');
+ STEPS.forEach(st=>{if(st.n===6){const d=SENT.filter(x=>(READ[x.id]||0)>=5).length;lines.push(`　6 音読：5回読んだ文 ${d}／${SENT.length}`)}else{const [d,n]=all(st.kinds);lines.push(`　${st.n} ${st.t}：${d}／${n}`)}});
+ const [xd,xn]=all(['説明']);lines.push(`　💬 自分の言葉で説明：${xd}／${xn}`);
+ const weak=Object.keys(REC).filter(id=>Q[id]&&REC[id].x>0&&REC[id].last==='x').sort((a,b)=>REC[b].x-REC[a].x).slice(0,5);
+ if(weak.length){lines.push('■まだ❌の苦手（上位5）');weak.forEach(id=>{const o=Q[id];let t=o.k==='単語'||o.k==='熟語'?o.en+'＝'+o.ja:(o.k==='和訳'||o.k==='暗記')?sLabel(o.s)+'の'+o.k:(o.s?sLabel(o.s)+' ':'')+o.q;lines.push(`　・[${o.k}] ${t}（×${REC[id].x}）`)})}
+ const allIds=Object.values(Q).filter(o=>o.k!=='説明');const doneAll=allIds.filter(o=>REC[o.id]&&REC[o.id].last==='o').length,rate=doneAll/allIds.length;
+ lines.push('■ひとこと：'+(tn===0?'今日はまだ問題をやっていません。':rate>=0.9?'ほぼ全部⭕です。仕上げに暗記③（ヒントなし）をくり返します。':rate>=0.5?'半分以上⭕になりました。❌の問題を全部⭕にします。':'これから進めます。1→8の順に取り組んでいます。'));
+ return lines.join('\n');
+}
+function openReport(){const t=reportText();
+ openM(`<h2>📋 先生に報告する</h2><p class="note">名前を入れて「コピー」→ LINE に貼りつけて送ってください。</p>
+ <input type="search" id="rname" placeholder="名前" value="${esc(lsGet('name',''))}" style="margin:6px 0">
+ <textarea id="rtxt" style="width:100%;height:300px;font-size:14px;line-height:1.5;padding:8px;border:2px solid #b9c8d8;border-radius:10px">${esc(t)}</textarea>
+ <button class="btn" onclick="copyReport()">📋 コピーする</button><a class="btn org" style="text-align:center;text-decoration:none" id="rline" href="#">LINE で送る</a><p class="note" id="rmsg"></p><button class="btn ghost" onclick="closeM()">とじる</button>`);
+ const upd=()=>{$('#rline').href='https://line.me/R/msg/text/?'+encodeURIComponent($('#rtxt').value)};upd();
+ $('#rname').oninput=e=>{lsSet('name',e.target.value);$('#rtxt').value=reportText();upd()};$('#rtxt').oninput=upd;
+}
+function copyReport(){const t=$('#rtxt');const ok=()=>{$('#rmsg').textContent='コピーしました。LINE に貼りつけて送ってください。'};
+ try{navigator.clipboard.writeText(t.value).then(ok,()=>{t.select();document.execCommand('copy');ok()})}catch(e){t.select();try{document.execCommand('copy');ok()}catch(e2){$('#rmsg').textContent='長押しして全部選択→コピーしてください。'}}}
+// ===== 使い方 =====
+function renderHelp(){$('#help').innerHTML=`<div class="card"><h2>❓ 使い方</h2><div class="pt">
+<p><b>おすすめの順番</b>：ホームの 1 → 8 を上から順に。どの段階も「❌だけもう一度」で全部⭕にしてから次へ。</p>
+<ol><li><b>単語・熟語</b>：英語→意味（4択）のあと、✏️意味を見て英語を書く（頭文字ヒント→ヒントなし）。</li>
+<li><b>文法</b>：本文の黄色の部分について答える。答えたら「💬なぜ？を声に出して言ってから」解説を見る。</li>
+<li><b>構文</b>：it・they・this method などが何を指すか（英語で言えたらベスト）、主語はどこまでか、何が省略されているか。</li>
+<li><b>内容理解</b>：日本語で内容を確認。</li>
+<li><b>その他</b>：原形・単数形・品詞・発音・数字の読み方・言いかえ・反対語。</li>
+<li><b>音読</b>：🔊で1文ずつ、または「▶通して聞く」で Part ごと・範囲全部を続けて聞ける。「🗣まね読み」は1文ごとに間があくので、そのあいだに声に出してまねする。「✔読んだ」で回数を記録。1文5回が目標。</li>
+<li><b>和訳</b>：英文を声に出して訳してから答えを見る。答えの下にその文のポイントが出る。</li>
+<li><b>暗記</b>：和訳を見て英文を言う。①頭文字 → ②語数だけ → ③ヒントなし の順に。🧩並べかえもある。<b>オレンジの◯は冠詞（a／an／the）</b>。暗記のとき特に注意！</li></ol>
+<p><b>💬 自分の言葉で説明</b>：問いに声で答えて🎙録音 → 聞き返す → 模範とくらべて、入っていたキーワードに✔。全部✔なら⭕。</p>
+<p><b>📖 本文</b>：文をタップすると、その文のポイント（単語・文法・指示語）と「この文の問題を全部やる」。</p>
+<p><b>🏆 苦手</b>：まちがえた回数が多い順。<b>🔍 検索</b>：英語でも日本語でも探せて、タップで「学習のあと」（何回・いつ⭕❌）と練習。</p>
+<p><b>📌 続きから</b>：1問ごとに自動保存。画面がもどっても、ホームの「続きから再開」で再開できる。</p>
+<p><b>📋 先生に報告する</b>：今日やった問題数・正答率・音読回数・段階ごとの進み具合・まだ❌の苦手を自動で文章にする。「コピー」または「LINEで送る」で先生に送ろう。</p>
+<p><b>🖨 プリント</b>：和訳・暗記・単語・熟語・指示語のテスト（解答つき）。</p>
+<p class="note">記録はこのスマホのこのブラウザだけに残ります（LINEの中と Safari では別々）。音が出ないときは Safari／Chrome で開いてください。</p></div></div>`}
+renderHome();
+</script></body></html>
