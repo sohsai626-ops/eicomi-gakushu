@@ -335,13 +335,13 @@ function revealHTML(o){
 }
 function afterHTML(o){
  const extra=[];if(o.note)extra.push(esc(o.note));
- if(o.k==='文法'||o.k==='構文')return `<div id="why"><button class="btn ghost" id="whyb">💬 なぜ？を声に出して言ってから、解説を見る</button></div>`;
+ if(o.k==='文法'||o.k==='構文')return `<div id="why"><button class="btn ghost" id="whyb">💬 「なぜこの答えになるのか」を声に出して説明してから、解説を見る</button></div>`;
  if((o.k==='内容'||o.k==='その他'||o.k==='英問')&&o.ex)return `<div class="ex">📘 ${esc(o.ex)}</div>${o.es&&SBY[o.es]?`<div class="note">根拠：${sLabel(o.es)}</div><div class="sent en">${enHTML(SBY[o.es],o.ew,true)}</div>`:''}`;
  if(o.k==='英英')return `<div class="ex"><b>${esc(o.en)}</b>＝${esc(o.ja)}${o.note?'<br>'+esc(o.note):''}</div>`;
  if(o.k==='単語'||o.k==='熟語')return (extra.length?`<div class="ex">${extra.join('<br>')}</div>`:'')+`<div class="note">${o.p?'Part '+o.p:''}</div>`;
  return '';
 }
-function bindAfter(o){const b=document.getElementById('whyb');if(b)b.onclick=()=>{$('#why').innerHTML=`<div class="ex">${o.k==='構文'&&o.ja?`<b>${esc(o.a)}</b>＝${esc(o.ja)}<br>`:''}📘 ${esc(o.ex||('答え：'+fl(o.a)))}${o.rw?`<br>🔁 <b>書き換え</b>：<span class="en">${esc(o.rw[1])}</span>`:''}</div><p class="note">自分の説明と同じだった？ ちがったら、もう一度声に出して言おう。</p>`}}
+function bindAfter(o){const b=document.getElementById('whyb');if(b)b.onclick=()=>{$('#why').innerHTML=`<div class="ex">${o.k==='構文'&&o.ja?`<b>${esc(o.a)}</b>＝${esc(o.ja)}<br>`:''}📘 ${esc(o.ex||('答え：'+fl(o.a)))}${o.rw?`<br>🔁 <b>書き換え</b>：<span class="en">${esc(o.rw[1])}</span>`:''}</div><p class="note">解説と同じように説明できた？ できなかったら、解説を見ながら、もう一度声に出して言おう。</p>`}}
 function nx(){S.i++;saveProg();draw()}
 function finish(){
  lsDel('prog');const n=S.ids.length;
@@ -629,7 +629,7 @@ function copyReport(){const t=$('#rtxt');const ok=()=>{$('#rmsg').textContent='�
 function renderHelp(){$('#help').innerHTML=`<div class="card"><h2>❓ 使い方</h2><div class="pt">
 <p><b>おすすめの順番</b>：ホームの 1 → 8 を上から順に。どの段階も「❌だけもう一度」で全部⭕にしてから次へ。</p>
 <ol><li><b>単語・熟語</b>：英語→意味（4択）のあと、✏️意味を見て英語を書く（頭文字ヒント→ヒントなし）。</li>
-<li><b>文法</b>：本文の黄色の部分について答える。答えたら「💬なぜ？を声に出して言ってから」解説を見る。</li>
+<li><b>文法</b>：本文の黄色の部分について答える。答えたら「なぜこの答えになるのか」を声に出して説明してから、解説を見る。</li>
 <li><b>構文</b>：it・they・this method などが何を指すか（英語で言えたらベスト）、主語はどこまでか、何が省略されているか。</li>
 <li><b>内容理解</b>：日本語で内容を確認。</li>
 <li><b>その他</b>：原形・単数形・品詞・発音・数字の読み方・言いかえ・反対語。</li>
