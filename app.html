@@ -940,6 +940,7 @@ function copyReport(){const t=$('#rtxt');const ok=()=>{$('#rmsg').textContent='�
  try{navigator.clipboard.writeText(t.value).then(ok,()=>{t.select();document.execCommand('copy');ok()})}catch(e){t.select();try{document.execCommand('copy');ok()}catch(e2){$('#rmsg').textContent='長押しして全部選択→コピーしてください。'}}}
 // ===== 使い方 =====
 function renderHelp(){$('#help').innerHTML=`<div class="card"><h2>❓ 使い方</h2><div class="pt">
+<p><b>⚙️ 最初に（ホーム画面の設定）</b>：先生の指示に合わせて選ぼう。<b>押した時点で自動で保存</b>されるので、保存ボタンはありません。次に開いたときもそのままです。</p><ul><li><b>コース</b>（Basic・Standard・Advanced・Master）：むずかしさの上限。各段階で、上限までのモード（B・S・A・M）を選べる。上限より上は🔒。「🪜 B から順に」で易しいモードから続けて解ける。</li><li><b>🎯 到達ゴール</b>（理想・標準・基礎）：先生が決めた「どこまでやるか」。理想＝訳を見て英文を書くまで、標準＝言うまで、基礎＝和訳まで。</li><li><b>🔤 単語の選択肢</b>（ターゲット1200・1400・1900 など）：単語の4択で、まちがいの選択肢をどの単語帳から出すか。むずかしい単語帳ほど、まぎらわしい選択肢になる。</li><li><b>範囲（Part）</b>：チェックした Part だけが出る。</li></ul>
 <p><b>おすすめの順番</b>：ホームの 1 → 8 を上から順に。どの段階も「❌だけもう一度」で全部⭕にしてから次へ。</p>
 <ol><li><b>単語・熟語</b>：英語→意味（4択）のあと、✏️意味を見て英語を書く（頭文字ヒント→ヒントなし）。</li>
 <li><b>文法</b>：本文の黄色の部分について答える。答えたら「なぜこの答えになるのか」を声に出して説明してから、解説を見る。</li>
