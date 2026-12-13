@@ -679,7 +679,7 @@ function kPat(en){const ws=kClean(en).split(' ').filter(Boolean),pat=[];let gap=
   if(lc==='be')set=new Set(['be','am','is','are','was','were','been','being',"'s","'re","'m",'become','becomes','became','becoming','get','gets','got','gotten','getting','remain','remains','remained','seem','seems','seemed']);
   else if(lc==="one's")set=new Set(['my','your','his','her','its','our','their',"one's"]);
   else if(lc==='oneself')set=new Set(['myself','yourself','himself','herself','itself','ourselves','yourselves','themselves','oneself']);
-  pat.push({w:lc,set,gap:pat.length?gap:0});gap=(lc==='be'||lc==='have')?2:0});
+  pat.push({w:lc,set,gap:pat.length?gap:0,opt:pat.length>0&&(lc==='a'||lc==='an')});gap=(lc==='be'||lc==='have')?2:0});
  return pat}
 D.VOC.forEach((v,i)=>{const e=kClean(v[1]).toLowerCase();if(!e)return;if(/\s/.test(e)){const p=kPat(v[1]);if(p.length)KPH.push({t:'v',i,pat:p})}else(KV[e]=KV[e]||[]).push(i)});
 D.IDI.forEach((v,i)=>{const p=kPat(v[1]);if(p.length>=2||(p.length===1&&(p[0].w.length>=4||/\b(A|B|O|～|~)/.test(v[1]))))KPH.push({t:'i',i,pat:p})});
@@ -703,7 +703,7 @@ function kW(T,w,miss){const out=[];let from=0;
  return out}
 function kM(t,p){return p.set?p.set.has(t.lc):t.lem.has(p.w)}
 function kFind(T,pat){const res=[];for(let i=0;i<T.length;i++){if(!kM(T[i],pat[0]))continue;const idx=[i];let ok=true,prev=i;
- for(let k=1;k<pat.length;k++){let f=-1;for(let j=prev+1;j<=Math.min(T.length-1,prev+1+pat[k].gap);j++){if(kM(T[j],pat[k])){f=j;break}}if(f<0){ok=false;break}idx.push(f);prev=f}
+ for(let k=1;k<pat.length;k++){if(pat[k].opt){if(prev+1<T.length&&kM(T[prev+1],pat[k])){idx.push(prev+1);prev++}continue}let f=-1;for(let j=prev+1;j<=Math.min(T.length-1,prev+1+pat[k].gap);j++){if(kM(T[j],pat[k])){f=j;break}}if(f<0){ok=false;break}idx.push(f);prev=f}
  if(ok){res.push(idx);i=idx[idx.length-1]}}return res}
 const KA={};
 // 構文の印：代名詞1語＝オレンジの丸、this／that／such＋名詞＝オレンジの波線、そのほか（主語はどこまで？など）＝※
@@ -754,7 +754,7 @@ function kTokHTML(s,A,j){const t=A.T[j],P=s.p;const c=[];
  if(t.v!=null&&kShown('v'+t.v,P)&&!t.ph.some(o=>o.draw&&KPH[o.p].t==='v'))n+=`<span class="kn kn-v">${t.base&&t.bk!=='n'?esc(t.base)+' ':''}${esc(kShort(D.VOC[t.v][2]))}</span>`;
  t.g.filter(x=>x.f&&kShown('g'+x.i,P)).forEach(x=>n+=`<span class="kn kn-g">${esc(kShort(String(D.GQ[x.i][3]).split('｜')[0],11))}</span>`);
  t.r.filter(x=>x.f&&kShown('r'+x.i,P)).forEach(x=>n+=`<span class="kn kn-r">${x.k==='s'?'※ ':'→ '}${esc(kShort(D.RQ[x.i][3],16))}</span>`);
- if(!(t.base&&t.v!=null&&kShown('v'+t.v,P)))t.o.filter(id=>kShown(id,P)&&Q[id]&&/原形|単数形|複数形|変化形|動詞の形/.test(Q[id].cat)).slice(0,1).forEach(id=>n+=`<span class="kn kn-o">${esc(kShort(Q[id].a,12))}</span>`);
+ if(!(t.base&&t.v!=null&&kShown('v'+t.v,P)))t.o.filter(id=>kShown(id,P)&&Q[id]&&/原形|単数形|複数形|変化形|動詞の形/.test(Q[id].cat)&&String(Q[id].a).toLowerCase()!==t.lc).slice(0,1).forEach(id=>n+=`<span class="kn kn-o">${esc(kShort(Q[id].a,12))}</span>`);
  return `<span class="kt" data-k="${s.id}|${j}" onclick="kTap(this)"><span class="kw">${esc(t.pre)}<span class="kx ${c.join(' ')}">${esc(t.core)}</span>${esc(t.post)}${b}</span>${n}</span>`}
 function kParHTML(s){const A=kAna(s),T=A.T;let h='',j=0;
  const runs={};A.ph.filter(o=>o.draw).forEach(o=>{let st=o.idx[0],pv=st;const rs=[];o.idx.slice(1).forEach(x=>{if(x!==pv+1){rs.push([st,pv]);st=x}pv=x});rs.push([st,pv]);rs.forEach((r,k)=>runs[r[0]]={end:r[1],o,first:k===0})});
