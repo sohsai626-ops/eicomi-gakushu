@@ -261,7 +261,11 @@ function startLadder(n){const ms=ORDER.filter(okMode);let ids=[],mm=[];
  if(!needRange(ids))return;LEVEL=ms[0];closeM();run(ids,'four',`${STN[n]}（${ms.map(m=>LVS[m]).join('→')}）`,undefined,false,mm)}
 function modeRow(n){const ms=ORDER.filter(okMode);
  return `<p class="note">${LVN[COURSE]} コース：${ms.map(m=>LVS[m]).join('・')} モードが使えます（コースはホーム画面で変えられます）。</p>`+ORDER.map(m=>okMode(m)?`<button class="btn ${m==='basic'?'':'sub'}" onclick="startMode(${n},'${m}')"><b>${LVS[m]}モード</b>　<span style="font-weight:400;font-size:13px">${MDESC[n][m]}</span></button>`:`<button class="btn ghost" disabled style="opacity:.45">🔒 ${LVS[m]}モード（${LVN[m]} コース以上）</button>`).join('')+(ms.length>1?`<button class="btn org" onclick="startLadder(${n})">🪜 B から順に（${ms.map(m=>LVS[m]).join('→')}）</button>`:'')}
-const LV=(D.LV||[]).map(x=>({en:x[0],ja:x[1],pos:x[2]||''}));
+const LVSETS=D.LVSETS||(D.LV?{[D.META.level||'list']:D.LV}:{});
+const LVNAME={target1200:'ターゲット1200',target1400:'ターゲット1400',target1900:'ターゲット1900',leap:'LEAP',list:'単語リスト'};
+let LVKEY=lsGet('lvkey',D.META.level||'');if(!LVSETS[LVKEY])LVKEY=Object.keys(LVSETS)[0]||'';
+let LV=[];function loadLV(){LV=(LVSETS[LVKEY]||[]).map(x=>({en:x[0],ja:x[1],pos:x[2]||''}))}loadLV();
+function setLV(k){LVKEY=k;lsSet('lvkey',k);loadLV();renderHome()}
 // 誤答3つ：①つづりが似た語 ②意味が近い語（データで用意）③レベル別リストから同じ品詞をランダム
 function vocChoices(o){const out=[],used=new Set([o.ja]);const add=x=>{if(x&&!used.has(x)&&out.length<3){used.add(x);out.push(x)}};
  const d=o.dist||[];d.slice(0,2).forEach(add);
@@ -310,6 +314,7 @@ function renderHome(){
  if(p&&p.ids&&p.i<p.ids.length)h+=`<div class="resume">📌 <b>続きがあります</b>：${esc(p.title)}　${p.i+1}問目／${p.ids.length}問<button class="btn org" onclick="resume()">▶ 続きから再開</button><button class="btn ghost" onclick="lsDel('prog');renderHome()">最初からやり直す</button></div>`;
  h+=`<div class="card"><h2>コース</h2><div class="row">${ORDER.map(k=>`<button class="chip ${COURSE===k?'on':''}" onclick="setLevel('${k}')">${LVN[k]}</button>`).join('')}</div><p class="note"><b>${LVN[COURSE]} コース</b>：各段階で ${ORDER.filter(okMode).map(m=>LVS[m]).join('・')} モードが使えます。B＝Basic、S＝Standard、A＝Advanced、M＝Master。</p></div>`;
  h+=`<div class="card"><h2>🎯 到達ゴール</h2><div class="row">${['ideal','standard','basic'].map(k=>`<button class="chip ${GOAL===k?'on':''}" onclick="setGoal('${k}')">${GOALN[k].split('：')[0]}</button>`).join('')}</div><p class="note"><b>${GOALN[GOAL]}</b>。先生が決めた「どこまでやるか」です（むずかしさのコースとは別）。</p></div>`;
+ const lvk=Object.keys(LVSETS);if(lvk.length>1)h+=`<div class="card"><h2>🔤 単語の選択肢</h2><div class="row">${lvk.map(k=>`<button class="chip ${LVKEY===k?'on':''}" onclick="setLV('${k}')">${LVNAME[k]||k}</button>`).join('')}</div><p class="note">単語の4択で、まちがいの選択肢をどの単語帳から選ぶかです。<b>${LVNAME[LVKEY]||LVKEY}</b> の単語が選択肢にまざります（コースとは別。先生の指示に合わせて選ぼう）。</p></div>`;
  h+=`<div class="card"><h2>範囲（Part）</h2><div class="sel">${PNUMS.map(n=>`<label><input type="checkbox" class="pt" value="${n}" ${PARTS.includes(n)?'checked':''}>${n}</label>`).join('')}</div><div class="row"><button class="chip" onclick="setAll(1)">全部</button><button class="chip" onclick="setAll(0)">全部はずす</button></div></div>`;
  h+=`<button class="step" onclick="go('text')"><span class="n x" style="background:#2e7d32">✍️</span><span><div class="t">本文・書込み</div><div class="s">書き込みプリント：印に触る → 書き込み → 答え合わせ</div></span></button>`;
  h+=STEPS.map(s=>{let pr='';if(s.n===6){const ids=SENT.filter(x=>PARTS.includes(x.p));const d=ids.filter(x=>(READ[x.id]||0)>=5).length;pr=`5回読んだ<br>${d}/${ids.length}`}else{const [d,n]=stat(s.kinds);pr=`⭕ ${d}/${n}`}
