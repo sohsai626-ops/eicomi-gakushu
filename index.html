@@ -31,7 +31,7 @@ ol{padding-left:20px;margin:6px 0}li{margin:4px 0}
 <div class="card"><h2>課を入れる</h2>
 <label class="btn" for="f">＋ 課のファイルを選ぶ</label>
 <input type="file" id="f">
-<p class="note">保護者から届いた課のファイル（例：Lesson5_Roots_Shoots.txt）を選びます。<br>iPhone：LINE で届いたファイルは、先に「ファイルに保存」をしておきます。選ぶときは「ブラウズ」から探します。<br>Android：LINE で届いたファイルは、先に「保存」をしておきます（「ダウンロード」フォルダに入ります）。</p></div>
+<p class="note">先生や保護者から届いた課のファイル（例：子どもの端末に入れる_Lesson7_Perceptions.zip）を選びます。zip のまま選んでください（開いたり展開したりしなくて大丈夫です）。<br>iPhone：LINE で届いたファイルは、先に「ファイルに保存」をしておきます。選ぶときは「ブラウズ」から探します。<br>Android：LINE で届いたファイルは、先に「保存」をしておきます（「ダウンロード」フォルダに入ります）。</p></div>
 <div class="card"><h2>はじめての人へ</h2><ol class="note">
 <li>このページを<b>ホーム画面に追加</b>しておくと、記録（⭕・音読の回数）が消えにくくなり、すぐ開けます。<br>iPhone：Safari の共有ボタン（□に↑）→「ホーム画面に追加」<br>Android：Chrome の「︙」→「ホーム画面に追加」</li>
 <li>入れた課の中身（教科書の文）は、<b>この端末の中だけ</b>に保存されます。インターネットには送られません。</li>
@@ -49,13 +49,24 @@ function delL(k){if(!confirm('この課を消しますか？ ⭕の記録も消�
  try{Object.keys(localStorage).filter(x=>x.startsWith(k)).forEach(x=>localStorage.removeItem(x))}catch(e){}render()}
 function parse(t){t=t.replace(/^\uFEFF/,'').trim();if(t[0]==='{')return JSON.parse(t);
  const m=t.match(/const D=([\s\S]*?);\s*<\/script>/);if(!m)throw new Error('課のファイルではないようです');return JSON.parse(m[1])}
-$('#f').onchange=e=>{const file=e.target.files[0];if(!file)return;const r=new FileReader();
- r.onload=()=>{try{const d=parse(r.result);if(!d.META||!d.META.key||!d.SENT)throw new Error('課のファイルではないようです');
+async function inflate(u8,fmt){if(!window.DecompressionStream)throw new Error('このスマホのブラウザは古いため、.zip の課のファイルを開けません。先生に .txt の課のファイルを送ってもらってください。');
+ return await new Response(new Blob([u8]).stream().pipeThrough(new DecompressionStream(fmt))).text()}
+async function fileText(file){const b=new Uint8Array(await file.arrayBuffer());
+ if(b[0]===0x50&&b[1]===0x4B){const dv=new DataView(b.buffer);let p=0;
+  while(p+30<=b.length&&dv.getUint32(p,true)===0x04034b50){const m=dv.getUint16(p+8,true),cs=dv.getUint32(p+18,true),nl=dv.getUint16(p+26,true),xl=dv.getUint16(p+28,true);
+   const name=new TextDecoder().decode(b.subarray(p+30,p+30+nl)),st=p+30+nl+xl,data=b.subarray(st,st+cs);
+   if(/\.(txt|html?|json)$/i.test(name)&&!/^__MACOSX|\/\._/.test(name)){if(m===0)return new TextDecoder().decode(data);if(m===8)return await inflate(data,'deflate-raw');throw new Error('この zip の形式には対応していません')}
+   p=st+cs}
+  throw new Error('zip の中に課のファイルが見つかりません')}
+ if(b[0]===0x1f&&b[1]===0x8b)return await inflate(b,'gzip');
+ return new TextDecoder().decode(b)}
+$('#f').onchange=async e=>{const file=e.target.files[0];if(!file)return;
+ try{const d=parse(await fileText(file));if(!d.META||!d.META.key||!d.SENT)throw new Error('課のファイルではないようです');
   const L=load();const k=d.META.key;const again=!!L[k];L[k]={at:Date.now(),data:d};
   try{save(L)}catch(err){throw new Error('端末の保存場所がいっぱいです。使い終わった課を消してから、もう一度入れてください。')}
   $('#msg').innerHTML=`<div class="ok">✅ 「${esc(d.META.lesson)}　${esc(d.META.name)}」を${again?'新しい版に入れかえました（⭕の記録はそのまま）':'入れました'}。</div>`;render()}
-  catch(err){$('#msg').innerHTML=`<div class="warn">読み込めませんでした：${esc(err.message)}</div>`}
-  e.target.value=''};r.readAsText(file)};
+ catch(err){$('#msg').innerHTML=`<div class="warn">読み込めませんでした：${esc(err.message)}</div>`}
+ e.target.value=''};
 if(/ Line\/|FBAN|FBAV|Instagram/i.test(navigator.userAgent))$('#inapp').style.display='block';
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 render();
