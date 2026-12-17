@@ -284,7 +284,12 @@ D.OQ.forEach((o,i)=>addQ({id:'o'+i,k:'その他',p:0,cat:o[0],q:o[1],a:o[2],ch:[
 D.SENT.forEach(s=>{const cs=s[2].split(' / '),cj=s[4];if(!cj||cj.length!==cs.length||cs.length<2)return;cs.forEach((c,k)=>{if(c.split(' ').length<3)return;addQ({id:'w'+s[0]+'_'+k,k:'英作',s:s[0],p:+s[0].split('-')[0],ck:k,q:cj[k],a:c.replace(/^["“]|["”]$/g,'')})})});
 D.XQ.forEach((x,i)=>addQ({id:'x'+i,k:'説明',s:x[0],p:x[0]?pOf(x[0]):0,q:x[1],hint:x[2],kw:x[3],model:x[4]}));
 SENT.forEach(s=>{addQ({id:'t'+s.id,k:'和訳',s:s.id,p:s.p});addQ({id:'m'+s.id,k:'暗記',s:s.id,p:s.p})});
-const inRange=o=>!o.p||PARTS.includes(o.p);
+// 単語の練習：ターゲット1200 の語を飛ばす（本文での意味が特別な「意味注意」の語は残す）
+const T12=new Set((LVSETS.target1200||[]).map(x=>String(x[0]).toLowerCase()));
+let VSKIP=T12.size?lsGet('vskip',0):0;
+function setVskip(v){VSKIP=v;lsSet('vskip',v);renderHome()}
+const skipWord=o=>!!VSKIP&&(o.k==='単語'||o.k==='英英')&&T12.has(String(o.en).toLowerCase())&&!/意味注意/.test(o.note||'');
+const inRange=o=>(!o.p||PARTS.includes(o.p))&&!skipWord(o);
 // ===== 音声 =====
 let enVoice=null;
 function pickVoice(){if(!('speechSynthesis' in window))return;const vs=speechSynthesis.getVoices();enVoice=vs.find(v=>/en-US/i.test(v.lang)&&/Samantha|Google US|Allison|Ava/i.test(v.name))||vs.find(v=>/en-US/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null}
@@ -309,12 +314,60 @@ const STEPS=[
  {n:8,t:'暗記',s:'和訳を見て、英文を言う・書く・部分英作',kinds:['暗記','英作']},
 ];
 function stat(kinds){const ids=Object.values(Q).filter(o=>kinds.includes(o.k)&&inRange(o)).map(o=>o.id);const done=ids.filter(id=>REC[id]&&REC[id].last==='o').length;return [done,ids.length]}
+
+// ===== 自動アドバイス（決まりごとで作る。AI は使わない） =====
+const ADV_TIP={1:'意味を言えたら、英語を書く練習へ。',2:'まちがえた文法は「📚 文法まとめ」で読んでからもう一度。',3:'「✍️ 本文・書込み」のオレンジの印（指示語）を見ながら解くとわかりやすい。',4:'答えの根拠（本文の黄色の部分）を必ず読もう。',5:'「動詞の形」は、主語が単数か複数かを先に確かめよう。',6:'1文ずつ、聞いて → まねして → 5回。',7:'⚠️ つまずきやすい文から先に訳そう。',8:'B モード（まとまりを並べる）から始めて、少しずつ上のモードへ。'};
+function stepRate(st){if(st.n===6){const l=SENT.filter(x=>PARTS.includes(x.p));const d=l.filter(x=>(READ[x.id]||0)>=5).length;return [d,l.length]}return stat(st.kinds)}
+function adviceList(){
+ const out=[],now=Date.now(),DAY=86400000;
+ const ids=Object.keys(REC).filter(id=>Q[id]);
+ let last=0;ids.forEach(id=>(REC[id].h||[]).forEach(x=>{if(x[0]>last)last=x[0]}));
+ Object.keys(RLOG).forEach(k=>{const t=new Date(k.replace(/-/g,'/')).getTime();if(RLOG[k]>0&&t>last)last=t});
+ if(!ids.length&&!Object.keys(READ).length){out.push({m:'まだ学習の記録がありません。まず「1 単語・熟語」の英語 → 意味（4択）から始めよう。',t:'未着手'});return out}
+ const gap=last?Math.floor((now-last)/DAY):0;
+ if(gap>=3)out.push({m:`${gap}日ぶりの学習です。まず「🏆 苦手な問題」で前回の❌から思い出そう。`,t:gap+'日あき'});
+ // ゴールの中の段階
+ const inGoal=STEPS.filter(st=>!(GOAL==='basic'&&st.n===8));
+ const rows=inGoal.map(st=>{const [d,n]=stepRate(st);return {st,d,n,r:n?d/n:1}});
+ const allDone=rows.every(x=>x.r>=1);
+ if(allDone){out.push({m:'ゴールまで全部⭕です！「🎯 総合テスト」と「🖨 プリント」で、紙に書いて仕上げよう。',t:'ゴール到達'});return out}
+ // 次にやる段階：上から順に、8割に届いていない最初の段階
+ const nx=rows.find(x=>x.r<0.8)||rows.find(x=>x.r<1);
+ if(nx)out.push({m:`次は「${nx.st.n} ${nx.st.t}」（今 ⭕${nx.d}／${nx.n}）。${ADV_TIP[nx.st.n]}`,t:'次は'+nx.st.n+' '+nx.st.t});
+ // 正答率の低い段階（5問以上解いたもの）
+ let worst=null;STEPS.forEach(st=>{if(!st.kinds.length)return;const l=ids.filter(id=>st.kinds.includes(Q[id].k));if(l.length<5)return;const bad=l.filter(id=>REC[id].last==='x').length,r=bad/l.length;if(r>=0.4&&(!worst||r>worst.r))worst={st,r,bad,n:l.length}});
+ if(worst&&(!nx||worst.st.n!==nx.st.n))out.push({m:`「${worst.st.n} ${worst.st.t}」で❌が多めです（解いた${worst.n}問のうち${worst.bad}問が❌のまま）。「❌だけもう一度」で全部⭕にしよう。`,t:worst.st.t+'の❌'});
+ // 文法の名前ごと
+ const gm={};ids.forEach(id=>{const o=Q[id];if(o.k!=='文法'||REC[id].last!=='x')return;const nm=String(o.a).split('｜')[0];gm[nm]=(gm[nm]||0)+1});
+ const gw=Object.entries(gm).filter(x=>x[1]>=2).sort((a,b)=>b[1]-a[1]).slice(0,2);
+ if(gw.length)out.push({m:`文法の「${gw.map(x=>x[0]).join('」「')}」で❌が続いています。「📚 文法まとめ」で読み直してから解こう。`,t:'文法：'+gw.map(x=>x[0]).join('・')});
+ // その他の分類ごと
+ const om={};ids.forEach(id=>{const o=Q[id];if(o.k!=='その他'||REC[id].last!=='x')return;om[o.cat]=(om[o.cat]||0)+1});
+ const ow=Object.entries(om).filter(x=>x[1]>=3).sort((a,b)=>b[1]-a[1])[0];
+ if(ow)out.push({m:`「${ow[0]}」の問題で❌が${ow[1]}問あります。${/動詞/.test(ow[0])?'主語が単数か複数か、前に be・have・助動詞があるかを確かめよう。':/発音/.test(ow[0])?'辞書や読み上げで、音を聞いて確かめよう。':'解説を読んで、同じ形の問題をもう一度。'}`,t:ow[0]+'の❌'});
+ // 何度もまちがえる問題
+ const stuck=ids.filter(id=>REC[id].x>=3&&REC[id].last==='x').length;
+ if(stuck)out.push({m:`3回以上まちがえている問題が${stuck}問あります。「🏆 苦手な問題」から練習しよう。`,t:'くり返し❌ '+stuck+'問'});
+ // 音読が少ないのに和訳・暗記
+ const rd=stepRate(STEPS[5]);const tw=ids.filter(id=>['和訳','暗記'].includes(Q[id].k)).length;
+ if(tw>=3&&rd[1]&&rd[0]/rd[1]<0.5)out.push({m:`音読が少なめです（5回読んだ文 ${rd[0]}／${rd[1]}）。和訳・暗記の前に音読すると、ずっと覚えやすくなります。`,t:'音読不足'});
+ // 今日の正答率
+ const today=dayKey(now);let tn=0,to=0;ids.forEach(id=>(REC[id].h||[]).forEach(x=>{if(dayKey(x[0])===today){tn++;if(x[1])to++}}));
+ if(tn>=10&&to/tn<0.5)out.push({m:`今日の正答率は${Math.round(to/tn*100)}%です。モードを1つ下げるか、本文・解説を読んでからもう一度解こう。`,t:'今日の正答率'+Math.round(to/tn*100)+'%'});
+ // ゴールまでの残り
+ const rest=rows.filter(x=>x.r<1).map(x=>`${x.st.t}あと${x.n-x.d}${[6,7].includes(x.st.n)?'文':'問'}`);
+ if(rest.length)out.push({m:`ゴール（${GOALN[GOAL].split('：')[0]}）まで：${rest.slice(0,3).join('・')}${rest.length>3?`、ほか${rest.length-3}段階`:''}。`,t:'残り'});
+ return out.slice(0,5);
+}
+function adviceCard(){const a=adviceList();if(!a.length)return '';return `<div class="card" style="border:2px solid #f0b429;background:#fffbea"><h2>💡 今日のアドバイス</h2>${a.map(x=>`<p style="margin:6px 0;line-height:1.55">・${esc(x.m)}</p>`).join('')}<p class="note">学習の記録から自動で出しています。先生からのアドバイスがあれば、そちらを優先しよう。</p></div>`}
 function renderHome(){
  const p=lsGet('prog',null);let h='';
  if(p&&p.ids&&p.i<p.ids.length)h+=`<div class="resume">📌 <b>続きがあります</b>：${esc(p.title)}　${p.i+1}問目／${p.ids.length}問<button class="btn org" onclick="resume()">▶ 続きから再開</button><button class="btn ghost" onclick="lsDel('prog');renderHome()">最初からやり直す</button></div>`;
+ h+=adviceCard();
  h+=`<div class="card"><h2>コース</h2><div class="row">${ORDER.map(k=>`<button class="chip ${COURSE===k?'on':''}" onclick="setLevel('${k}')">${LVN[k]}</button>`).join('')}</div><p class="note"><b>${LVN[COURSE]} コース</b>：各段階で ${ORDER.filter(okMode).map(m=>LVS[m]).join('・')} モードが使えます。B＝Basic、S＝Standard、A＝Advanced、M＝Master。</p></div>`;
  h+=`<div class="card"><h2>🎯 到達ゴール</h2><div class="row">${['ideal','standard','basic'].map(k=>`<button class="chip ${GOAL===k?'on':''}" onclick="setGoal('${k}')">${GOALN[k].split('：')[0]}</button>`).join('')}</div><p class="note"><b>${GOALN[GOAL]}</b>。先生が決めた「どこまでやるか」です（むずかしさのコースとは別）。</p></div>`;
  const lvk=Object.keys(LVSETS);if(lvk.length>1)h+=`<div class="card"><h2>🔤 単語の選択肢</h2><div class="row">${lvk.map(k=>`<button class="chip ${LVKEY===k?'on':''}" onclick="setLV('${k}')">${LVNAME[k]||k}</button>`).join('')}</div><p class="note">単語の4択で、まちがいの選択肢をどの単語帳から選ぶかです。<b>${LVNAME[LVKEY]||LVKEY}</b> の単語が選択肢にまざります（コースとは別。先生の指示に合わせて選ぼう）。</p></div>`;
+ if(T12.size)h+=`<div class="card"><h2>📝 単語の練習</h2><div class="row"><button class="chip ${VSKIP?'':'on'}" onclick="setVskip(0)">本文の単語ぜんぶ</button><button class="chip ${VSKIP?'on':''}" onclick="setVskip(1)">ターゲット1200の語は飛ばす</button></div><p class="note">「1 単語・熟語」で練習する単語の数を選べます。どちらにするかは先生の指示に合わせよう。飛ばす場合も、本文での意味がふだんとちがう語（意味注意）は出ます。本文・和訳・暗記には、すべての単語がそのまま出ます。</p></div>`;
  h+=`<div class="card"><h2>範囲（Part）</h2><div class="sel">${PNUMS.map(n=>`<label><input type="checkbox" class="pt" value="${n}" ${PARTS.includes(n)?'checked':''}>${n}</label>`).join('')}</div><div class="row"><button class="chip" onclick="setAll(1)">全部</button><button class="chip" onclick="setAll(0)">全部はずす</button></div></div>`;
  h+=`<button class="step" onclick="go('text')"><span class="n x" style="background:#2e7d32">✍️</span><span><div class="t">本文・書込み</div><div class="s">書き込みプリント：印に触る → 書き込み → 答え合わせ</div></span></button>`;
  h+=STEPS.map(s=>{let pr='';if(s.n===6){const ids=SENT.filter(x=>PARTS.includes(x.p));const d=ids.filter(x=>(READ[x.id]||0)>=5).length;pr=`5回読んだ<br>${d}/${ids.length}`}else{const [d,n]=stat(s.kinds);pr=`⭕ ${d}/${n}`}
@@ -901,7 +954,7 @@ function mkPrint(t){closeM();const ss=SENT.filter(s=>PARTS.includes(s.p));if(!ss
  const H=x=>`<h1>${esc(D.META.lesson)} ${x}<span>名前（　　　　　　　　）</span></h1>`;let q='',a='';
  if(t==='tr'){q=ss.map((s,i)=>`<div class="pq">(${i+1}) <span class="e">${esc(plain(s.en))}</span><div class="l"></div><div class="l2"></div></div>`).join('');a=ss.map((s,i)=>`<div class="pa">(${i+1}) ${esc(s.ja)}</div>`).join('')}
  if(t==='mem'||t==='mem0'){q=ss.map((s,i)=>{let hint='';if(t==='mem')hint='<br><span class="e">'+words(s).map(w=>{const c=w.replace(/[^A-Za-z0-9]/g,'');if(!c)return w;if(/^(a|an|the)$/i.test(c))return '(　)';return w[0]+'_'.repeat(Math.max(1,c.length-1))+(w.match(/[.,;:?!"]+$/)||[''])[0]}).join(' ')+'</span>';return `<div class="pq">(${i+1}) ${esc(s.ja)}${hint}<div class="l"></div><div class="l2"></div></div>`}).join('');a=ss.map((s,i)=>`<div class="pa">(${i+1}) <span class="e">${esc(plain(s.en))}</span></div>`).join('')}
- if(t==='voc'){const l=shuffle(Object.values(Q).filter(o=>o.k==='単語'&&(!o.p||PARTS.includes(o.p))));q=l.map((o,i)=>`<div class="pq">(${i+1}) <span class="e">${esc(o.en)}</span>（　　　　　　　　　　）</div>`).join('');a=l.map((o,i)=>`<div class="pa">(${i+1}) ${esc(o.en)}＝${esc(o.ja)}</div>`).join('')}
+ if(t==='voc'){const l=shuffle(Object.values(Q).filter(o=>o.k==='単語'&&inRange(o)));q=l.map((o,i)=>`<div class="pq">(${i+1}) <span class="e">${esc(o.en)}</span>（　　　　　　　　　　）</div>`).join('');a=l.map((o,i)=>`<div class="pa">(${i+1}) ${esc(o.en)}＝${esc(o.ja)}</div>`).join('')}
  if(t==='idi'){const l=shuffle(Object.values(Q).filter(o=>o.k==='熟語'&&PARTS.includes(o.p)));q=l.map((o,i)=>`<div class="pq">(${i+1}) ${esc(o.ja)}<div class="l"></div></div>`).join('');a=l.map((o,i)=>`<div class="pa">(${i+1}) <span class="e">${esc(o.en)}</span></div>`).join('')}
  if(t==='ref'){const l=Object.values(Q).filter(o=>o.k==='構文'&&PARTS.includes(o.p));q=l.map((o,i)=>`<div class="pq">(${i+1}) <span class="e">${esc(plain(SBY[o.s].en))}</span><br>${esc(o.q)}<div class="l"></div></div>`).join('');a=l.map((o,i)=>`<div class="pa">(${i+1}) ${esc(o.a)}（${esc(o.ja)}）</div>`).join('')}
  const nm={tr:'和訳プリント',mem:'暗記プリント',mem0:'暗記プリント',voc:'単語テスト',idi:'熟語テスト',ref:'指示語・構文テスト'}[t];
@@ -912,10 +965,10 @@ function reportText(){
  const now=Date.now(),today=dayKey(now),name=lsGet('name','');
  let tn=0,to=0;const kindToday={};
  Object.entries(REC).forEach(([id,r])=>{(r.h||[]).forEach(x=>{if(dayKey(x[0])===today&&Q[id]){tn++;if(x[1])to++;const k=Q[id].k;kindToday[k]=(kindToday[k]||0)+1}})});
- const all=(kinds)=>{const ids=Object.values(Q).filter(o=>kinds.includes(o.k)).map(o=>o.id);return [ids.filter(id=>REC[id]&&REC[id].last==='o').length,ids.length]};
+ const all=(kinds)=>{const ids=Object.values(Q).filter(o=>kinds.includes(o.k)&&!skipWord(o)).map(o=>o.id);return [ids.filter(id=>REC[id]&&REC[id].last==='o').length,ids.length]};
  const lines=[];
  lines.push(`【${D.META.lesson} 学習報告】${name?name+'　':''}${new Date(now).toLocaleString('ja-JP',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}`);
- lines.push(`■アプリ：本文あり版　ゴール：${GOALN[GOAL]}`);
+ lines.push(`■アプリ：本文あり版　ゴール：${GOALN[GOAL]}${T12.size?'　単語の練習：'+(VSKIP?'ターゲット1200の語は飛ばす':'本文の単語ぜんぶ'):''}`);
  lines.push(`■今日：${tn}問（⭕${to}／❌${tn-to}${tn?'、正答率'+Math.round(to/tn*100)+'%':''}）、音読${RLOG[today]||0}回`);
  if(Object.keys(kindToday).length)lines.push('　内訳：'+Object.entries(kindToday).map(([k,v])=>k+v).join('・'));
  lines.push('■段階ごと（⭕になった数／全部）');
@@ -925,7 +978,7 @@ function reportText(){
  const weak=Object.keys(REC).filter(id=>Q[id]&&REC[id].x>0&&REC[id].last==='x').sort((a,b)=>REC[b].x-REC[a].x).slice(0,5);
  if(weak.length){lines.push('■まだ❌の苦手（上位5）');weak.forEach(id=>{const o=Q[id];let t=o.k==='単語'||o.k==='熟語'?o.en+'＝'+o.ja:(o.k==='和訳'||o.k==='暗記')?sLabel(o.s)+'の'+o.k:(o.s?sLabel(o.s)+' ':'')+o.q;lines.push(`　・[${o.k}] ${t}（×${REC[id].x}）`)})}
  const allIds=Object.values(Q).filter(o=>o.k!=='説明');const doneAll=allIds.filter(o=>REC[o.id]&&REC[o.id].last==='o').length,rate=doneAll/allIds.length;
- lines.push('■ひとこと：'+(tn===0?'今日はまだ問題をやっていません。':rate>=0.9?'ほぼ全部⭕です。仕上げに暗記③（ヒントなし）をくり返します。':rate>=0.5?'半分以上⭕になりました。❌の問題を全部⭕にします。':'これから進めます。1→8の順に取り組んでいます。'));
+ {const adv=adviceList();lines.push('■自動アドバイス（アプリが記録から出したもの）');adv.forEach(x=>lines.push('　・'+x.m))}
  return lines.join('\n');
 }
 function openReport(){const t=reportText();
@@ -954,6 +1007,8 @@ function renderHelp(){$('#help').innerHTML=`<div class="card"><h2>❓ 使い方<
 <p><b>📖 本文・書込み</b>：「📖 ふつうの本文」と「🖍 書き込みプリント」を切りかえられる。書き込みプリントには、先生の書き込みプリントと同じ印（青い枠＝単語、赤い枠＝熟語、緑の枠＝文法、オレンジの丸＝何を指す？、オレンジの波線＝どういうこと？、※＝構文の問い、オレンジの枠＝つなぎの言葉、複＝単数形は？）。Part ごとに ①印に触って何を書くかを確かめ、ノートに書く → ②「✅ 書き込みが終わった → 答え合わせ」→ 印に触って「答えを見る」で答えが本文に書き込まれる → ③⚠️の文から先に訳す。💡ヒントを ON にすると、書き込みのときも選択肢だけ見られる。文の上の緑の札（📝）は文型・文法の名前、「※ 先生からの問い」は説明の問題。</p>
 <p><b>🏆 苦手</b>：まちがえた回数が多い順。<b>🔍 検索</b>：英語でも日本語でも探せて、タップで「学習のあと」（何回・いつ⭕❌）と練習。</p>
 <p><b>📌 続きから</b>：1問ごとに自動保存。画面がもどっても、ホームの「続きから再開」で再開できる。途中でやめた問題を段階のボタンから開き直すと、「続きから」か「最初から」かを選べる。</p><p><b>◀ 前の問題・飛ばす ▶</b>：問題の画面の上のボタンで、1問もどったり、あと回しにしたりできる。飛ばした問題は⭕にも❌にも数えず、結果の画面の「飛ばした問題をやる」でまとめてできる。</p><p><b>ホーム画面の「⭕ 5/29」</b>は、⭕になった問題の数（どこまで進んだかではない）。</p>
+<p><b>📝 単語の練習</b>：ホーム画面で「本文の単語ぜんぶ」か「ターゲット1200の語は飛ばす」を選べる。飛ばしても、本文での意味がふだんとちがう語（意味注意）は出る。本文・和訳・暗記には全部の単語が出る。どちらにするかは先生の指示で。</p>
+<p><b>💡 今日のアドバイス</b>：ホーム画面のいちばん上に、学習の記録から「次にやること」「❌が多いところ」「ゴールまでの残り」を自動で出す。先生に報告したときにも同じアドバイスが入る。</p>
 <p><b>📋 先生に報告する</b>：今日やった問題数・正答率・音読回数・段階ごとの進み具合・まだ❌の苦手を自動で文章にする。「コピー」または「LINEで送る」で先生に送ろう。</p>
 <p><b>🖨 プリント</b>：和訳・暗記・単語・熟語・指示語のテスト（解答つき）。</p>
 <p class="note">記録はこのスマホのこのブラウザだけに残ります（LINEの中と Safari では別々）。音が出ないときは Safari／Chrome で開いてください。</p></div></div>`}
